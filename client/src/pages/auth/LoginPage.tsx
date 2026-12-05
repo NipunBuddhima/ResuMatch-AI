@@ -1,39 +1,144 @@
-import { Link } from "react-router-dom";
-import { FileText } from "lucide-react";
+import { useState } from "react";
+
+import {
+  Link,
+  useNavigate,
+} from "react-router-dom";
+
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Loader2 } from "lucide-react";
+
+import AuthLayout from "../../layouts/AuthLayout";
+import Input from "../../components/ui/Input";
+import Button from "../../components/ui/Button";
+
+import { useAuth } from "../../hooks/useAuth";
+
+import {
+  loginSchema,
+  type LoginFormData,
+} from "../../schemas/auth.schema";
+
+import { getErrorMessage } from "../../utils/getErrorMessage";
 
 const LoginPage = () => {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-primary-50 px-6">
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-lg">
+  const navigate = useNavigate();
+  const { login } = useAuth();
 
-        <FileText
-          className="mx-auto mb-5 text-primary-600"
-          size={40}
+  const [apiError, setApiError] =
+    useState("");
+
+  const {
+    register,
+    handleSubmit,
+    formState: {
+      errors,
+      isSubmitting,
+    },
+  } = useForm<LoginFormData>({
+    resolver: zodResolver(loginSchema),
+  });
+
+  const onSubmit = async (
+    data: LoginFormData
+  ) => {
+    setApiError("");
+
+    try {
+      await login(data);
+
+      navigate("/dashboard", {
+        replace: true,
+      });
+    } catch (error) {
+      setApiError(getErrorMessage(error));
+    }
+  };
+
+  return (
+    <AuthLayout
+      title="Welcome back"
+      subtitle="Sign in to your ResuMatch AI account"
+    >
+      {apiError && (
+        <div
+          role="alert"
+          className="mb-5 rounded-lg bg-red-50 p-3 text-sm text-red-600"
+        >
+          {apiError}
+        </div>
+      )}
+
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="space-y-5"
+        noValidate
+      >
+        <Input
+          label="Email address"
+          type="email"
+          placeholder="you@example.com"
+          autoComplete="email"
+          {...register("email")}
+          error={errors.email?.message}
         />
 
-        <h1 className="text-3xl font-bold">
-          Welcome Back
-        </h1>
+        <Input
+          label="Password"
+          type="password"
+          placeholder="Enter your password"
+          autoComplete="current-password"
+          {...register("password")}
+          error={errors.password?.message}
+        />
 
-        <p className="mt-3 text-slate-500">
-          Login functionality will be implemented in Sprint 3.
-        </p>
+        <div className="text-right">
+          <Link
+            to="/forgot-password"
+            className="text-sm font-medium text-primary-600"
+          >
+            Forgot password?
+          </Link>
+        </div>
 
+        <Button
+          type="submit"
+          className="w-full"
+          size="lg"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? (
+            <>
+              <Loader2
+                size={18}
+                className="animate-spin"
+              />
+              Signing in...
+            </>
+          ) : (
+            "Sign In"
+          )}
+        </Button>
+      </form>
+
+      <p className="mt-6 text-center text-sm text-slate-600">
+        Don't have an account?{" "}
         <Link
           to="/register"
-          className="mt-6 block font-semibold text-primary-600"
+          className="font-semibold text-primary-600"
         >
-          Create an account
+          Sign up
         </Link>
+      </p>
 
-        <Link
-          to="/"
-          className="mt-4 block text-sm text-slate-500"
-        >
-          Back to Home
-        </Link>
-      </div>
-    </div>
+      <Link
+        to="/verify-email"
+        className="mt-4 block text-center text-sm text-primary-600"
+      >
+        Resend verification email
+      </Link>
+    </AuthLayout>
   );
 };
 

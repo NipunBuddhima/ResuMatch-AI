@@ -1,0 +1,35 @@
+import "dotenv/config";
+import { z } from "zod";
+
+const envSchema = z.object({
+  PORT: z.coerce.number().default(5000),
+
+  NODE_ENV: z
+    .enum(["development", "production", "test"])
+    .default("development"),
+
+  CLIENT_URL: z.string().url(),
+
+  MONGODB_URI: z.string().min(1),
+
+  JWT_SECRET: z.string().min(32),
+
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().default(587),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+
+  EMAIL_FROM: z.string().optional(),
+});
+
+export const env = envSchema.parse(process.env);
+
+if (
+  env.NODE_ENV === "production" &&
+  (!env.SMTP_HOST ||
+    !env.SMTP_USER ||
+    !env.SMTP_PASS ||
+    !env.EMAIL_FROM)
+) {
+  throw new Error("Production SMTP configuration is missing");
+}

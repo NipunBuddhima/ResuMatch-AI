@@ -1,27 +1,82 @@
-import { Routes, Route } from "react-router-dom";
+import {
+  Routes,
+  Route,
+} from "react-router-dom";
 
 import MainLayout from "../layouts/MainLayout";
+
 import HomePage from "../pages/HomePage";
+import NotFoundPage from "../pages/NotFoundPage";
+
 import LoginPage from "../pages/auth/LoginPage";
 import RegisterPage from "../pages/auth/RegisterPage";
-import NotFoundPage from "../pages/NotFoundPage";
+
+import ForgotPasswordPage from "../pages/auth/ForgotPasswordPage";
+import ResetPasswordPage from "../pages/auth/ResetPasswordPage";
+import VerifyEmailPage from "../pages/auth/VerifyEmailPage";
+
+import DashboardPage from "../pages/dashboard/DashboardPage";
+
+import ProtectedRoute from "./ProtectedRoute";
+import GuestRoute from "./GuestRoute";
 
 const AppRoutes = () => {
   return (
     <Routes>
 
-      {/* Public pages with layout */}
+      {/* Public pages */}
       <Route element={<MainLayout />}>
-        <Route path="/" element={<HomePage />} />
+        <Route
+          path="/"
+          element={<HomePage />}
+        />
       </Route>
 
-      {/* Authentication pages */}
-      <Route path="/login" element={<LoginPage />} />
+      {/* Guest-only pages */}
+      <Route element={<GuestRoute />}>
 
-      <Route path="/register" element={<RegisterPage />} />
+        <Route
+          path="/login"
+          element={<LoginPage />}
+        />
 
-      {/* Not Found */}
-      <Route path="*" element={<NotFoundPage />} />
+        <Route
+          path="/register"
+          element={<RegisterPage />}
+        />
+
+        <Route
+          path="/forgot-password"
+          element={<ForgotPasswordPage />}
+        />
+
+      </Route>
+
+      {/* Email token pages */}
+      <Route
+        path="/verify-email"
+        element={<VerifyEmailPage />}
+      />
+
+      <Route
+        path="/reset-password"
+        element={<ResetPasswordPage />}
+      />
+
+      {/* Protected pages */}
+      <Route element={<ProtectedRoute />}>
+
+        <Route
+          path="/dashboard"
+          element={<DashboardPage />}
+        />
+
+      </Route>
+
+      <Route
+        path="*"
+        element={<NotFoundPage />}
+      />
 
     </Routes>
   );

@@ -2,6 +2,13 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
+import cookieParser from "cookie-parser";
+
+import { env } from "./config/env.js";
+import authRoutes from "./routes/auth.routes.js";
+
+import { errorHandler } from "./middleware/error.middleware.js";
+import { AppError } from "./utils/AppError.js";
 
 const app = express();
 
@@ -9,20 +16,37 @@ app.use(helmet());
 
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: env.CLIENT_URL,
     credentials: true,
   })
 );
 
 app.use(express.json({ limit: "1mb" }));
-app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 
 app.use(morgan("dev"));
+
+// Prevent browser requests from untrusted origins
+app.use("/api/auth", (req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+
+  if (
+    req.method === "POST" &&
+    req.headers.origin &&
+    req.headers.origin !== env.CLIENT_URL
+  ) {
+    return next(
+      new AppError("Untrusted request origin", 403)
+    );
+  }
+
+  next();
+});
 
 app.get("/", (_req, res) => {
   res.status(200).json({
     success: true,
-    message: "ResuMatch AI API is running 🚀",
+    message: "ResuMatch AI API is running",
   });
 });
 
@@ -33,5 +57,13 @@ app.get("/api/health", (_req, res) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+app.use("/api/auth", authRoutes);
+
+app.use((_req, _res, next) => {
+  next(new AppError("Route not found", 404));
+});
+
+app.use(errorHandler);
 
 export default app;

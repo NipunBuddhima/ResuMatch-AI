@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FileText, Menu, X } from "lucide-react";
+import { useAuth } from "../../hooks/useAuth";
 
 const navLinks = [
   { label: "Home", href: "/" },
@@ -10,6 +11,7 @@ const navLinks = [
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const { isAuthenticated } = useAuth();
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white">
@@ -28,34 +30,47 @@ const Navbar = () => {
         </Link>
 
         {/* Desktop Navigation */}
-        <div className="hidden items-center gap-8 md:flex">
-          {navLinks.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              className="text-sm font-medium text-slate-600 hover:text-primary-600"
-            >
-              {link.label}
-            </a>
-          ))}
-        </div>
+              <div className="hidden items-center gap-8 md:flex">
+                {navLinks.map((link) => (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    className="text-sm font-medium text-slate-600 hover:text-primary-600"
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </div>
 
-        {/* Desktop Authentication Links */}
-        <div className="hidden items-center gap-4 md:flex">
-          <Link
-            to="/login"
-            className="text-sm font-semibold text-slate-700"
-          >
-            Log In
-          </Link>
+              {/* Desktop Authentication Links */}
+            <div className="hidden items-center gap-4 md:flex">
 
+        {isAuthenticated ? (
           <Link
-            to="/register"
+            to="/dashboard"
             className="rounded-lg bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-700"
           >
-            Get Started
+            Dashboard
           </Link>
-        </div>
+        ) : (
+          <>
+            <Link
+              to="/login"
+              className="text-sm font-semibold text-slate-700"
+            >
+              Log In
+            </Link>
+
+            <Link
+              to="/register"
+              className="rounded-lg bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-700"
+            >
+              Get Started
+            </Link>
+          </>
+        )}
+
+      </div>
 
         {/* Mobile Menu Toggle */}
         <button
@@ -82,22 +97,34 @@ const Navbar = () => {
               {link.label}
             </a>
           ))}
+    
+          {isAuthenticated ? (
+  <Link
+    to="/dashboard"
+    onClick={() => setIsOpen(false)}
+    className="block rounded-lg bg-primary-600 px-5 py-3 text-center font-semibold text-white"
+  >
+    Dashboard
+  </Link>
+) : (
+  <>
+    <Link
+      to="/login"
+      onClick={() => setIsOpen(false)}
+      className="block font-medium"
+    >
+      Log In
+    </Link>
 
-          <Link
-            to="/login"
-            onClick={() => setIsOpen(false)}
-            className="block font-medium"
-          >
-            Log In
-          </Link>
-
-          <Link
-            to="/register"
-            onClick={() => setIsOpen(false)}
-            className="block rounded-lg bg-primary-600 px-5 py-3 text-center font-semibold text-white"
-          >
-            Get Started
-          </Link>
+    <Link
+      to="/register"
+      onClick={() => setIsOpen(false)}
+      className="block rounded-lg bg-primary-600 px-5 py-3 text-center font-semibold text-white"
+    >
+      Get Started
+    </Link>
+  </>
+)}
         </div>
       )}
     </header>
