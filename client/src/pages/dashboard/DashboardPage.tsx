@@ -1,154 +1,161 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 
 import {
-  FileText,
-  BarChart3,
+  Files,
+  Sparkles,
+  ChartNoAxesCombined,
   Target,
-  LogOut,
-  ShieldCheck,
+  Plus,
+  AlertCircle,
 } from "lucide-react";
 
 import { useAuth } from "../../hooks/useAuth";
+
+import dashboardService from "../../services/dashboard.service";
+
+import StatCard from "../../components/dashboard/StatCard";
+import ScoreChart from "../../components/dashboard/ScoreChart";
+import QuickActions from "../../components/dashboard/QuickActions";
+import RecentActivity from "../../components/dashboard/RecentActivity";
+
+import PageLoader from "../../components/ui/PageLoader";
 import Button from "../../components/ui/Button";
-import { getErrorMessage } from "../../utils/getErrorMessage";
 
 const DashboardPage = () => {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
 
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const statsQuery = useQuery({
+    queryKey: ["dashboard", user?.id, "stats"],
+    queryFn: dashboardService.getStats,
+    enabled: Boolean(user?.id),
+  });
 
-  const stats = [
-    {
-      title: "Total Resumes",
-      value: 0,
-      icon: FileText,
-    },
-    {
-      title: "Total Analyses",
-      value: 0,
-      icon: BarChart3,
-    },
-    {
-      title: "Job Matches",
-      value: 0,
-      icon: Target,
-    },
-  ];
+  const activityQuery = useQuery({
+    queryKey: ["dashboard", user?.id, "activity"],
+    queryFn: dashboardService.getActivity,
+    enabled: Boolean(user?.id),
+  });
 
-  const handleLogout = async () => {
-    setLoading(true);
-    setError("");
+  if (
+    statsQuery.isPending ||
+    activityQuery.isPending
+  ) {
+    return <PageLoader />;
+  }
 
-    try {
-      await logout();
+  if (
+    statsQuery.isError ||
+    activityQuery.isError ||
+    !statsQuery.data
+  ) {
+    return (
+      <div className="rounded-xl border bg-white p-10 text-center">
 
-      navigate("/login", {
-        replace: true,
-      });
-    } catch (err) {
-      setError(getErrorMessage(err));
-    } finally {
-      setLoading(false);
-    }
-  };
+        <AlertCircle
+          size={40}
+          className="mx-auto text-red-500"
+        />
 
-  return (
-    <div className="min-h-screen bg-slate-50">
+        <h2 className="mt-4 font-semibold">
+          Unable to load dashboard
+        </h2>
 
-      <header className="border-b bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-4">
-
-          <h2 className="text-xl font-bold">
-            ResuMatch
-            <span className="text-primary-600">
-              {" "}AI
-            </span>
-          </h2>
-
-          <div className="flex items-center gap-4">
-
-            <span className="hidden text-sm text-slate-600 sm:block">
-              {user?.name}
-            </span>
-
-            <Button
-              variant="outline"
-              disabled={loading}
-              onClick={handleLogout}
-            >
-              <LogOut size={16} />
-              {loading ? "Signing out..." : "Logout"}
-            </Button>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-7xl px-6 py-10">
-
-        {error && (
-          <p role="alert" className="mb-5 text-red-600">
-            {error}
-          </p>
-        )}
-
-        <h1 className="text-3xl font-bold">
-          Welcome, {user?.name}!
-        </h1>
-
-        <p className="mt-2 text-slate-500">
-          Manage your resumes and career insights.
+        <p className="mt-2 text-sm text-slate-500">
+          Please check your connection and try again.
         </p>
 
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <Button
+          className="mt-5"
+          onClick={() => {
+            void statsQuery.refetch();
+            void activityQuery.refetch();
+          }}
+        >
+          Try Again
+        </Button>
+      </div>
+    );
+  }
 
-          {stats.map((stat) => {
-            const Icon = stat.icon;
+  const stats = statsQuery.data;
 
-            return (
-              <div
-                key={stat.title}
-                className="rounded-xl border bg-white p-6"
-              >
-                <Icon
-                  size={28}
-                  className="text-primary-600"
-                />
+  return (
+    <div className="space-y-7">
 
-                <h3 className="mt-4 text-3xl font-bold">
-                  {stat.value}
-                </h3>
+      {/* Welcome Section */}
+      <div className="flex flex-wrap items-center justify-between gap-5">
 
-                <p className="mt-1 text-slate-500">
-                  {stat.title}
-                </p>
-              </div>
-            );
-          })}
-        </div>
+        <div>
+          <h1 className="text-2xl font-bold sm:text-3xl">
+            Welcome back,{" "}
+            {user?.name.split(" ")[0]}!
+          </h1>
 
-        <div className="mt-8 rounded-xl border bg-white p-10 text-center">
-
-          <ShieldCheck
-            size={50}
-            className="mx-auto text-green-600"
-          />
-
-          <h2 className="mt-4 text-xl font-bold">
-            Authentication Successful
-          </h2>
-
-          <p className="mt-2 text-slate-500">
-            Your account is securely authenticated.
-          </p>
-
-          <p className="mt-3 text-sm text-slate-400">
-            Full dashboard implementation in Sprint 4.
+          <p className="mt-2 text-sm text-slate-500">
+            Here's an overview of your resume and career progress.
           </p>
         </div>
-      </main>
+
+        <Link
+          to="/dashboard/resumes/upload"
+          className="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-5 py-3 text-sm font-semibold text-white hover:bg-primary-700"
+        >
+          <Plus size={19} />
+          Upload Resume
+        </Link>
+      </div>
+
+      {/* Statistics */}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+        <StatCard
+          title="Total Resumes"
+          value={stats.totalResumes}
+          description="Uploaded documents"
+          icon={Files}
+          color="indigo"
+        />
+
+        <StatCard
+          title="Total Analyses"
+          value={stats.totalAnalyses}
+          description="Completed AI analyses"
+          icon={Sparkles}
+          color="purple"
+        />
+
+        <StatCard
+          title="Average Score"
+          value={
+            stats.averageScore === null
+              ? "—"
+              : `${stats.averageScore.toFixed(1)}/100`
+          }
+          description="ATS-style score"
+          icon={ChartNoAxesCombined}
+          color="green"
+        />
+
+        <StatCard
+          title="Job Matches"
+          value={stats.totalJobMatches}
+          description="Job comparisons"
+          icon={Target}
+          color="amber"
+        />
+      </div>
+
+      {/* Chart and Quick Actions */}
+      <div className="grid gap-6 xl:grid-cols-[2fr_1fr]">
+        <ScoreChart data={stats.scoreHistory} />
+        <QuickActions />
+      </div>
+
+      {/* Recent Activities */}
+      <RecentActivity
+        activities={activityQuery.data ?? []}
+      />
     </div>
   );
 };

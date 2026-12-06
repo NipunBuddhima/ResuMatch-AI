@@ -2,12 +2,14 @@ import mongoose, { Schema, Document } from "mongoose";
 
 export interface IUser extends Document {
   _id: mongoose.Types.ObjectId;
-  
   name: string;
   email: string;
   password: string;
   role: "user" | "admin";
   isEmailVerified: boolean;
+  jobTitle?: string;
+  location?: string;
+  bio?: string;
 
   verificationTokenHash?: string;
   verificationExpires?: Date;
@@ -53,6 +55,27 @@ const userSchema = new Schema<IUser>(
       type: Boolean,
       default: false,
     },
+
+    jobTitle: {
+    type: String,
+    trim: true,
+    maxlength: 100,
+    default: "",
+  },
+
+  location: {
+    type: String,
+    trim: true,
+    maxlength: 100,
+    default: "",
+  },
+
+  bio: {
+    type: String,
+    trim: true,
+    maxlength: 500,
+    default: "",
+  },
 
     verificationTokenHash: {
       type: String,

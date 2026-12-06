@@ -3,6 +3,7 @@ import { useState } from "react";
 import {
   Link,
   useNavigate,
+  useLocation,
 } from "react-router-dom";
 
 import { useForm } from "react-hook-form";
@@ -25,6 +26,11 @@ import { getErrorMessage } from "../../utils/getErrorMessage";
 const LoginPage = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
+
+  const location = useLocation();
+
+  const successMessage =
+  location.state?.message as string | undefined;
 
   const [apiError, setApiError] =
     useState("");
@@ -61,6 +67,14 @@ const LoginPage = () => {
       title="Welcome back"
       subtitle="Sign in to your ResuMatch AI account"
     >
+      {successMessage && (
+  <div
+    role="status"
+    className="mb-5 rounded-lg bg-green-50 p-3 text-sm text-green-700"
+  >
+    {successMessage}
+  </div>
+)}
       {apiError && (
         <div
           role="alert"

@@ -12,6 +12,8 @@ export interface AuthContextType {
 
   login: (data: LoginData) => Promise<void>;
   logout: () => Promise<void>;
+
+  updateUser: (user: User) => void;
 }
 
 export const AuthContext =

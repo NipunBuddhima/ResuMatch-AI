@@ -5,6 +5,10 @@ import {
 } from "react";
 
 import {
+  useQueryClient,
+} from "@tanstack/react-query";
+
+import {
   getSession,
   setSession,
   subscribeSession,
@@ -14,6 +18,7 @@ import {
 import authService from "../services/auth.service";
 
 import type {
+  User,
   LoginData,
   AuthData,
 } from "../types/auth.types";
@@ -25,6 +30,8 @@ export const AuthProvider = ({
 }: {
   children: ReactNode;
 }) => {
+  const queryClient = useQueryClient();
+
   const [auth, setAuth] =
     useState<AuthData | null>(getSession());
 
@@ -34,8 +41,15 @@ export const AuthProvider = ({
   useEffect(() => {
     let active = true;
 
-    const unsubscribe =
-      subscribeSession(setAuth);
+    const unsubscribe = subscribeSession(
+      (nextSession) => {
+        if (!nextSession) {
+          queryClient.clear();
+        }
+
+        setAuth(nextSession);
+      }
+    );
 
     refreshSession()
       .catch(() => {
@@ -51,12 +65,12 @@ export const AuthProvider = ({
       active = false;
       unsubscribe();
     };
-  }, []);
+  }, [queryClient]);
 
   const login = async (data: LoginData) => {
-    const result =
-      await authService.login(data);
+    const result = await authService.login(data);
 
+    queryClient.clear();
     setSession(result);
   };
 
@@ -64,6 +78,20 @@ export const AuthProvider = ({
     await authService.logout();
 
     setSession(null);
+  };
+
+  const updateUser = (user: User) => {
+    const currentSession = getSession();
+
+    if (currentSession) {
+      setSession({
+        ...currentSession,
+        user: {
+          ...currentSession.user,
+          ...user,
+        },
+      });
+    }
   };
 
   return (
@@ -74,6 +102,7 @@ export const AuthProvider = ({
         isLoading,
         login,
         logout,
+        updateUser,
       }}
     >
       {children}
