@@ -46,6 +46,21 @@ const DashboardHeader = ({
   const navigate = useNavigate();
   const location = useLocation();
 
+  const isResumeDetailsPage =
+  /^\/dashboard\/resumes\/[^/]+$/.test(
+    location.pathname
+  ) &&
+  location.pathname !==
+    "/dashboard/resumes/upload";
+
+const pageTitle =
+  pageTitles[location.pathname] ??
+  (
+    isResumeDetailsPage
+      ? "Resume Details"
+      : "Dashboard"
+  );
+
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const [isOpen, setIsOpen] = useState(false);
@@ -127,7 +142,7 @@ const DashboardHeader = ({
           </button>
 
           <h1 className="font-semibold text-slate-800">
-            {pageTitles[location.pathname] ?? "Dashboard"}
+            {pageTitle}
           </h1>
         </div>
 

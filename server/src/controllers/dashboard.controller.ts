@@ -6,10 +6,12 @@ import type {
 import dashboardService from "../services/dashboard.service.js";
 
 export const getStats = async (
-  _req: Request,
+  req: Request,
   res: Response
 ) => {
-  const stats = await dashboardService.getStats();
+  const stats = await dashboardService.getStats(
+    req.user!.id
+  );
 
   res.status(200).json({
     success: true,

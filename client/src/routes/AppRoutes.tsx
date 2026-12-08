@@ -23,6 +23,10 @@ import ComingSoonPage from "../pages/dashboard/ComingSoonPage";
 import ProtectedRoute from "./ProtectedRoute";
 import GuestRoute from "./GuestRoute";
 
+import UploadResumePage from "../pages/resumes/UploadResumePage";
+
+import ResumeDetailsPage from "../pages/resumes/ResumeDetailsPage";
+
 const AppRoutes = () => {
   return (
     <Routes>
@@ -87,15 +91,14 @@ const AppRoutes = () => {
           />
 
           <Route
-            path="resumes/upload"
-            element={
-              <ComingSoonPage
-                title="Upload Resume"
-                description="Upload your resume for AI-powered analysis."
-                sprint={5}
-              />
-            }
-          />
+              path="resumes/upload"
+              element={<UploadResumePage />}
+            />
+
+            <Route
+              path="resumes/:id"
+              element={<ResumeDetailsPage />}
+            />
 
           <Route
             path="analysis"

@@ -17,4 +17,6 @@ export interface Activity {
   title: string;
   description: string;
   date: string;
+
+  href?: string | null
 }

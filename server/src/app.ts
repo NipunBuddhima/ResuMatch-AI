@@ -13,6 +13,8 @@ import { AppError } from "./utils/AppError.js";
 import userRoutes from "./routes/user.routes.js";
 import dashboardRoutes from "./routes/dashboard.routes.js";
 
+import resumeRoutes from "./routes/resume.routes.js";
+
 const app = express();
 
 app.use(helmet());
@@ -62,7 +64,11 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.use(
-  ["/api/users", "/api/dashboard"],
+  [
+    "/api/users",
+    "/api/dashboard",
+    "/api/resumes",
+  ],
   (_req, res, next) => {
     res.setHeader("Cache-Control", "no-store");
     next();
@@ -72,6 +78,7 @@ app.use(
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/resumes", resumeRoutes);
 
 app.use((_req, _res, next) => {
   next(new AppError("Route not found", 404));
