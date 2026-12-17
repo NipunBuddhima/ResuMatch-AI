@@ -19,6 +19,7 @@ import {
   Sparkles,
   Trash2,
   Loader2,
+  Download,
 } from "lucide-react";
 
 import { useAuth } from "../../hooks/useAuth";
@@ -57,6 +58,12 @@ const ResumeDetailsPage = () => {
   const [deleteError, setDeleteError] =
     useState("");
 
+  const [downloading, setDownloading] =
+  useState(false);
+
+  const [downloadError, setDownloadError] =
+  useState("");
+
   const resumeQuery = useQuery({
     queryKey: ["resume", user?.id, id],
 
@@ -68,6 +75,26 @@ const ResumeDetailsPage = () => {
     gcTime: 0,
     staleTime: 0,
   });
+
+  const handleDownload = async () => {
+  const resume = resumeQuery.data;
+
+  if (!resume || downloading) return;
+
+  setDownloading(true);
+  setDownloadError("");
+
+  try {
+    await resumeService.downloadResume(
+      resume.id,
+      resume.originalName
+    );
+  } catch (err) {
+    setDownloadError(getErrorMessage(err));
+  } finally {
+    setDownloading(false);
+  }
+};
 
   const handleDelete = async () => {
     if (!id || deleting) return;
@@ -85,10 +112,14 @@ const ResumeDetailsPage = () => {
       await resumeService.deleteResume(id);
 
       void queryClient.invalidateQueries({
+        queryKey: ["resumes", user?.id],
+      });
+
+      void queryClient.invalidateQueries({
         queryKey: ["dashboard", user?.id],
       });
 
-      navigate("/dashboard", {
+      navigate("/dashboard/resumes", {
         replace: true,
       });
     } catch (err) {
@@ -162,11 +193,11 @@ const ResumeDetailsPage = () => {
     <div className="mx-auto max-w-5xl space-y-6">
 
       <Link
-        to="/dashboard"
+        to="/dashboard/resumes"
         className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary-600"
       >
         <ArrowLeft size={17} />
-        Back to Dashboard
+        Back to Resumes
       </Link>
 
       <div>
@@ -244,6 +275,53 @@ const ResumeDetailsPage = () => {
         </div>
       </section>
 
+          <section className="rounded-xl border border-slate-200 bg-white p-6">
+
+  <div className="flex flex-wrap items-center justify-between gap-4">
+
+    <div>
+      <h2 className="text-lg font-semibold">
+        Original PDF
+      </h2>
+
+      <p className="mt-1 text-sm text-slate-500">
+        Download your original resume document.
+      </p>
+    </div>
+
+    <Button
+      variant="outline"
+      disabled={downloading || deleting}
+      onClick={handleDownload}
+    >
+      {downloading ? (
+        <Loader2
+          size={18}
+          className="animate-spin"
+        />
+      ) : (
+        <Download size={18} />
+      )}
+
+      {downloading
+        ? "Downloading..."
+        : "Download PDF"}
+    </Button>
+  </div>
+
+  {downloadError && (
+    <p
+      role="alert"
+      className="mt-4 text-sm text-red-600"
+    >
+      {downloadError}
+    </p>
+  )}
+</section>
+
+
+
+
       <ExtractedTextPreview
         key={resume.id}
         text={resume.extractedText}
@@ -295,7 +373,7 @@ const ResumeDetailsPage = () => {
         <Button
           variant="outline"
           className="mt-4 border-red-300 text-red-600 hover:bg-red-50"
-          disabled={deleting}
+          disabled={deleting || downloading}
           onClick={handleDelete}
         >
           {deleting ? (

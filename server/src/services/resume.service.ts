@@ -4,6 +4,10 @@ import Resume, {
   type IResume,
 } from "../models/Resume.js";
 
+import type {
+  ResumeQuery,
+} from "../validators/resume.validator.js";
+
 import pdfService from "./pdf.service.js";
 
 import { AppError } from "../utils/AppError.js";
@@ -25,6 +29,22 @@ const formatResume = (resume: IResume) => ({
   status: resume.status,
 
   extractedText: resume.extractedText,
+
+  createdAt: resume.createdAt,
+  updatedAt: resume.updatedAt,
+});
+
+const formatResumeSummary = (resume: IResume) => ({
+  id: resume._id.toString(),
+
+  originalName: resume.originalName,
+  mimeType: resume.mimeType,
+  fileSize: resume.fileSize,
+
+  pageCount: resume.pageCount,
+  wordCount: resume.wordCount,
+
+  status: resume.status,
 
   createdAt: resume.createdAt,
   updatedAt: resume.updatedAt,
@@ -138,6 +158,176 @@ class ResumeService {
       );
     }
   }
+
+  async getAllResumes(
+  userId: string,
+  query: ResumeQuery
+) {
+  const filter = {
+    userId,
+
+    ...(query.search
+      ? {
+          originalName: new RegExp(
+            query.search.replace(
+              /[.*+?^${}()|[\]\\]/g,
+              "\\$&"
+            ),
+            "i"
+          ),
+        }
+      : {}),
+
+    ...(query.pages === "single"
+      ? { pageCount: 1 }
+      : {}),
+
+    ...(query.pages === "multiple"
+      ? { pageCount: { $gt: 1 } }
+      : {}),
+  };
+
+  const sortOptions = {
+    newest: {
+      createdAt: -1,
+      _id: -1,
+    },
+
+    oldest: {
+      createdAt: 1,
+      _id: 1,
+    },
+
+    name_asc: {
+      originalName: 1,
+      _id: 1,
+    },
+
+    name_desc: {
+      originalName: -1,
+      _id: -1,
+    },
+
+    size_desc: {
+      fileSize: -1,
+      _id: -1,
+    },
+  } as const;
+
+  const [totalResumes, total] =
+    await Promise.all([
+      Resume.countDocuments({ userId }),
+
+      Resume.countDocuments(filter),
+    ]);
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(total / query.limit)
+  );
+
+  const page = Math.min(
+    query.page,
+    totalPages
+  );
+
+  const skip = (page - 1) * query.limit;
+
+  const resumes = await Resume.find(filter)
+    .select("-fileData -extractedText")
+    .sort(sortOptions[query.sort])
+    .skip(skip)
+    .limit(query.limit);
+
+  return {
+    resumes: resumes.map(formatResumeSummary),
+
+    totalResumes,
+
+    pagination: {
+      page,
+      limit: query.limit,
+      total,
+      totalPages,
+      hasNextPage: page < totalPages,
+      hasPreviousPage: page > 1,
+    },
+  };
+}
+
+async renameResume(
+  userId: string,
+  resumeId: string,
+  name: string
+) {
+  if (!mongoose.isObjectIdOrHexString(resumeId)) {
+    throw new AppError(
+      "Invalid resume ID",
+      400
+    );
+  }
+
+  const resume = await Resume.findOneAndUpdate(
+    {
+      _id: resumeId,
+      userId,
+    },
+    {
+      $set: {
+        originalName: name,
+      },
+    },
+    {
+      new: true,
+      runValidators: true,
+    }
+  );
+
+  if (!resume) {
+    throw new AppError(
+      "Resume not found",
+      404
+    );
+  }
+
+  return formatResumeSummary(resume);
+}
+
+async downloadResume(
+  userId: string,
+  resumeId: string
+) {
+  if (!mongoose.isObjectIdOrHexString(resumeId)) {
+    throw new AppError(
+      "Invalid resume ID",
+      400
+    );
+  }
+
+  const resume = await Resume.findOne({
+    _id: resumeId,
+    userId,
+  }).select("+fileData");
+
+  if (!resume) {
+    throw new AppError(
+      "Resume not found",
+      404
+    );
+  }
+
+  if (!resume.fileData?.length) {
+    throw new AppError(
+      "Original PDF is unavailable",
+      404
+    );
+  }
+
+  return {
+    filename: resume.originalName,
+    fileData: Buffer.from(resume.fileData),
+  };
+}
 }
 
 export default new ResumeService();

@@ -92,6 +92,10 @@ const UploadResumePage = () => {
         queryKey: ["dashboard", user?.id],
       });
 
+      void queryClient.invalidateQueries({
+          queryKey: ["resumes", user?.id],
+        });
+
       navigate(
         `/dashboard/resumes/${resume.id}`,
         {
@@ -111,13 +115,13 @@ const UploadResumePage = () => {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
 
-      <Link
-        to="/dashboard"
-        className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary-600"
-      >
-        <ArrowLeft size={17} />
-        Back to Dashboard
-      </Link>
+          <Link
+            to="/dashboard/resumes"
+            className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary-600"
+          >
+            <ArrowLeft size={17} />
+            Back to My Resumes
+          </Link>
 
       <div>
         <h1 className="text-3xl font-bold">

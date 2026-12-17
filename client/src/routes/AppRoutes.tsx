@@ -27,6 +27,8 @@ import UploadResumePage from "../pages/resumes/UploadResumePage";
 
 import ResumeDetailsPage from "../pages/resumes/ResumeDetailsPage";
 
+import MyResumesPage from "../pages/resumes/MyResumesPage";
+
 const AppRoutes = () => {
   return (
     <Routes>
@@ -79,16 +81,10 @@ const AppRoutes = () => {
             element={<DashboardPage />}
           />
 
-          <Route
-            path="resumes"
-            element={
-              <ComingSoonPage
-                title="My Resumes"
-                description="Manage your uploaded resume documents."
-                sprint={6}
-              />
-            }
-          />
+            <Route
+              path="resumes"
+              element={<MyResumesPage />}
+            />
 
           <Route
               path="resumes/upload"

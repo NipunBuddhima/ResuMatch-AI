@@ -6,7 +6,12 @@ import type {
 
 import type {
   Resume,
+  ResumeSummary,
+  ResumeQueryParams,
+  ResumeListResponse,
 } from "../types/resume.types";
+
+import { downloadFile } from "../utils/downloadFile";
 
 const resumeService = {
   async uploadResume(
@@ -63,6 +68,48 @@ const resumeService = {
 
     return response.data;
   },
+
+  async getAllResumes(
+  params: ResumeQueryParams
+) {
+  const response = await api.get<
+    ApiResponse<ResumeListResponse>
+  >("/resumes", {
+    params,
+  });
+
+  return response.data.data;
+},
+
+async renameResume(
+  resumeId: string,
+  name: string
+) {
+  const response = await api.patch<
+    ApiResponse<ResumeSummary>
+  >(`/resumes/${resumeId}/rename`, {
+    name,
+  });
+
+  return response.data.data;
+},
+
+async downloadResume(
+  resumeId: string,
+  filename: string
+) {
+  const response = await api.get<Blob>(
+    `/resumes/${resumeId}/download`,
+    {
+      responseType: "blob",
+    }
+  );
+
+  downloadFile(
+    response.data,
+    filename
+  );
+},
 };
 
 export default resumeService;

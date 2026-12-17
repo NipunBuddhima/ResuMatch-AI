@@ -4,6 +4,9 @@ import {
   uploadResume,
   getResumeById,
   deleteResume,
+  getAllResumes,
+  renameResume,
+  downloadResume,
 } from "../controllers/resume.controller.js";
 
 import {
@@ -16,18 +19,35 @@ import {
   uploadLimiter,
 } from "../middleware/upload.middleware.js";
 
-import { asyncHandler } from "../utils/asyncHandler.js";
+import {
+  asyncHandler,
+} from "../utils/asyncHandler.js";
 
 const router = Router();
 
 router.use(protect);
 router.use(requireVerifiedEmail);
 
+router.get(
+  "/",
+  asyncHandler(getAllResumes)
+);
+
 router.post(
   "/upload",
   uploadLimiter,
   resumeUpload.single("resume"),
   asyncHandler(uploadResume)
+);
+
+router.get(
+  "/:id/download",
+  asyncHandler(downloadResume)
+);
+
+router.patch(
+  "/:id/rename",
+  asyncHandler(renameResume)
 );
 
 router.get(
