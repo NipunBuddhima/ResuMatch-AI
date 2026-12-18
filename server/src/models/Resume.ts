@@ -25,6 +25,8 @@ export interface IResume {
 
   createdAt: Date;
   updatedAt: Date;
+
+  analysisRevision: number;
 }
 
 const resumeSchema = new Schema<IResume>(
@@ -86,6 +88,12 @@ const resumeSchema = new Schema<IResume>(
       enum: ["parsed"],
       default: "parsed",
     },
+
+    analysisRevision: {
+  type: Number,
+  default: 0,
+},
+
   },
   {
     timestamps: true,

@@ -23,3 +23,20 @@ export const emailLimiter = rateLimit({
     message: "Too many email requests. Try again later.",
   },
 });
+
+export const analysisLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+
+  limit: 5,
+
+  standardHeaders: true,
+
+  legacyHeaders: false,
+
+  message: {
+    success: false,
+
+    message:
+      "Too many AI analysis requests. Please try again later.",
+  },
+});

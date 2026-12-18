@@ -16,6 +16,8 @@ import {
   MAX_RESUME_SIZE,
 } from "../constants/resume.constants.js";
 
+import Analysis from "../models/Analysis.js";
+
 const formatResume = (resume: IResume) => ({
   id: resume._id.toString(),
 
@@ -136,28 +138,49 @@ class ResumeService {
   }
 
   async deleteResume(
-    userId: string,
-    resumeId: string
+  userId: string,
+  resumeId: string
+) {
+  if (
+    !mongoose.isObjectIdOrHexString(resumeId)
   ) {
-    if (!mongoose.isObjectIdOrHexString(resumeId)) {
-      throw new AppError(
-        "Invalid resume ID",
-        400
-      );
-    }
-
-    const resume = await Resume.findOneAndDelete({
-      _id: resumeId,
-      userId,
-    });
-
-    if (!resume) {
-      throw new AppError(
-        "Resume not found",
-        404
-      );
-    }
+    throw new AppError(
+      "Invalid resume ID",
+      400
+    );
   }
+
+  await mongoose.connection.transaction(
+    async (session) => {
+      const result = await Resume.deleteOne(
+        {
+          _id: resumeId,
+          userId,
+        },
+        {
+          session,
+        }
+      );
+
+      if (result.deletedCount !== 1) {
+        throw new AppError(
+          "Resume not found",
+          404
+        );
+      }
+
+      await Analysis.deleteMany(
+        {
+          resumeId,
+          userId,
+        },
+        {
+          session,
+        }
+      );
+    }
+  );
+}
 
   async getAllResumes(
   userId: string,

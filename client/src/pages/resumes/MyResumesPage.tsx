@@ -184,14 +184,22 @@ const MyResumesPage = () => {
         "Resume renamed successfully."
       );
     } else {
-      await resumeService.deleteResume(
-        resumeId
-      );
+              await resumeService.deleteResume(
+                resumeId
+              );
 
-      setMessage(
-        "Resume deleted successfully."
-      );
-    }
+              queryClient.removeQueries({
+                queryKey: [
+                  "analysis",
+                  user?.id,
+                  resumeId,
+                ],
+              });
+
+              setMessage(
+                "Resume and associated analysis deleted successfully."
+              );
+            }
 
     void queryClient.invalidateQueries({
       queryKey: [

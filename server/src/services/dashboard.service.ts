@@ -1,20 +1,31 @@
 import User from "../models/User.js";
 import Resume from "../models/Resume.js";
+import Analysis from "../models/Analysis.js";
 
 import { AppError } from "../utils/AppError.js";
 
 class DashboardService {
   async getStats(userId: string) {
-    const totalResumes =
-      await Resume.countDocuments({
+    const [
+      totalResumes,
+      totalAnalyses,
+    ] = await Promise.all([
+      Resume.countDocuments({
         userId,
-      });
+      }),
+
+      Analysis.countDocuments({
+        userId,
+        status: "completed",
+      }),
+    ]);
 
     return {
       totalResumes,
+      totalAnalyses,
 
-      totalAnalyses: 0,
       averageScore: null,
+
       totalJobMatches: 0,
 
       scoreHistory: [],
@@ -22,11 +33,23 @@ class DashboardService {
   }
 
   async getRecentActivity(userId: string) {
-    const [user, resumes] = await Promise.all([
+    const [
+      user,
+      resumes,
+      analyses,
+    ] = await Promise.all([
       User.findById(userId),
 
       Resume.find({ userId })
         .select("originalName createdAt")
+        .sort({ createdAt: -1 })
+        .limit(5),
+
+      Analysis.find({
+        userId,
+        status: "completed",
+      })
+        .select("resumeId createdAt")
         .sort({ createdAt: -1 })
         .limit(5),
     ]);
@@ -50,7 +73,24 @@ class DashboardService {
 
         date: resume.createdAt,
 
-        href: `/dashboard/resumes/${resume._id.toString()}`,
+        href:
+          `/dashboard/resumes/${resume._id.toString()}`,
+      })),
+
+      ...analyses.map((analysis) => ({
+        id: `analysis-${analysis._id.toString()}`,
+
+        type: "analysis_completed",
+
+        title: "AI analysis completed",
+
+        description:
+          "Your resume feedback is ready.",
+
+        date: analysis.createdAt,
+
+        href:
+          `/dashboard/analysis?resumeId=${analysis.resumeId.toString()}`,
       })),
 
       {
@@ -60,7 +100,8 @@ class DashboardService {
 
         title: "Account created",
 
-        description: "Welcome to ResuMatch AI.",
+        description:
+          "Welcome to ResuMatch AI.",
 
         date: user.createdAt,
 
@@ -71,7 +112,8 @@ class DashboardService {
     return activities
       .sort(
         (a, b) =>
-          b.date.getTime() - a.date.getTime()
+          b.date.getTime() -
+          a.date.getTime()
       )
       .slice(0, 5);
   }

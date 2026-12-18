@@ -15,6 +15,8 @@ import dashboardRoutes from "./routes/dashboard.routes.js";
 
 import resumeRoutes from "./routes/resume.routes.js";
 
+import analysisRoutes from "./routes/analysis.routes.js";
+
 const app = express();
 
 app.use(helmet());
@@ -68,9 +70,14 @@ app.use(
     "/api/users",
     "/api/dashboard",
     "/api/resumes",
+    "/api/analysis",
   ],
   (_req, res, next) => {
-    res.setHeader("Cache-Control", "no-store");
+    res.setHeader(
+      "Cache-Control",
+      "no-store"
+    );
+
     next();
   }
 );
@@ -79,6 +86,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/resumes", resumeRoutes);
+app.use("/api/analysis", analysisRoutes);
 
 app.use((_req, _res, next) => {
   next(new AppError("Route not found", 404));

@@ -29,6 +29,8 @@ import ResumeDetailsPage from "../pages/resumes/ResumeDetailsPage";
 
 import MyResumesPage from "../pages/resumes/MyResumesPage";
 
+import AIAnalysisPage from "../pages/analysis/AIAnalysisPage";
+
 const AppRoutes = () => {
   return (
     <Routes>
@@ -97,15 +99,9 @@ const AppRoutes = () => {
             />
 
           <Route
-            path="analysis"
-            element={
-              <ComingSoonPage
-                title="AI Analysis"
-                description="Get intelligent feedback on your resume."
-                sprint={7}
-              />
-            }
-          />
+              path="analysis"
+              element={<AIAnalysisPage />}
+            />
 
           <Route
             path="job-matching"

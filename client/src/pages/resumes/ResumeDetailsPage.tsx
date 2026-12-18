@@ -100,8 +100,8 @@ const ResumeDetailsPage = () => {
     if (!id || deleting) return;
 
     const confirmed = window.confirm(
-      "Are you sure you want to delete this resume? This will remove the original PDF and extracted text."
-    );
+  "Are you sure you want to delete this resume? The PDF, extracted text and associated AI analysis will also be removed."
+);
 
     if (!confirmed) return;
 
@@ -117,6 +117,14 @@ const ResumeDetailsPage = () => {
 
       void queryClient.invalidateQueries({
         queryKey: ["dashboard", user?.id],
+      });
+
+      queryClient.removeQueries({
+        queryKey: [
+          "analysis",
+          user?.id,
+          id,
+        ],
       });
 
       navigate("/dashboard/resumes", {
@@ -340,14 +348,20 @@ const ResumeDetailsPage = () => {
           </h2>
 
           <p className="mt-1 text-sm text-slate-600">
-            AI-powered resume feedback will be available
-            in Sprint 7.
+            Get AI-powered strengths, skills,
+            weaknesses and personalized
+            improvement suggestions.
           </p>
         </div>
 
-        <Button disabled>
-          Analyze Resume
-        </Button>
+      <Link
+        to={`/dashboard/analysis?resumeId=${resume.id}`}
+        className="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-5 py-3 text-sm font-semibold text-white hover:bg-primary-700"
+      >
+        <Sparkles size={18} />
+
+        Analyze Resume
+      </Link>
       </section>
 
       <section className="rounded-xl border border-red-200 bg-white p-6">

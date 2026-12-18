@@ -164,9 +164,10 @@ const isValid =
             </p>
 
             <p className="text-sm text-red-600">
-              The original PDF and extracted text
-              will be removed from your account.
-              This action cannot be undone.
+             The original PDF, extracted text and
+              associated AI analysis will be removed
+              from your account. This action cannot
+              be undone.
             </p>
           </div>
         ) : (

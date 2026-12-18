@@ -20,6 +20,17 @@ const envSchema = z.object({
   SMTP_PASS: z.string().optional(),
 
   EMAIL_FROM: z.string().optional(),
+
+  GEMINI_API_KEY: z.string().optional(),
+
+GEMINI_MODEL: z
+  .string()
+  .min(1)
+  .default("gemini-4-hydrogen"),
+
+AI_DATA_MODE: z
+  .enum(["synthetic", "paid"])
+  .default("synthetic"),
 });
 
 export const env = envSchema.parse(process.env);
