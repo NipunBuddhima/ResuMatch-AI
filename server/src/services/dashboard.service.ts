@@ -1,3 +1,5 @@
+import mongoose from "mongoose";
+
 import User from "../models/User.js";
 import Resume from "../models/Resume.js";
 import Analysis from "../models/Analysis.js";
@@ -6,9 +8,25 @@ import { AppError } from "../utils/AppError.js";
 
 class DashboardService {
   async getStats(userId: string) {
+    const ownerId =
+      new mongoose.Types.ObjectId(userId);
+
+    const scoredFilter = {
+      userId: ownerId,
+
+      status: "completed",
+
+      overallScore: {
+        $gte: 0,
+        $lte: 100,
+      },
+    };
+
     const [
       totalResumes,
       totalAnalyses,
+      scoreStats,
+      recentScores,
     ] = await Promise.all([
       Resume.countDocuments({
         userId,
@@ -18,21 +36,68 @@ class DashboardService {
         userId,
         status: "completed",
       }),
+
+      // Calculate average in MongoDB
+      Analysis.aggregate<{
+        averageScore: number;
+      }>([
+        {
+          $match: scoredFilter,
+        },
+        {
+          $group: {
+            _id: null,
+
+            averageScore: {
+              $avg: "$overallScore",
+            },
+          },
+        },
+      ]),
+
+      // Retrieve latest 12 scored analyses
+      Analysis.find(scoredFilter)
+        .select("createdAt overallScore")
+        .sort({
+          createdAt: -1,
+          _id: -1,
+        })
+        .limit(12),
     ]);
+
+    const averageScore =
+      scoreStats[0]?.averageScore ?? null;
+
+    const scoreHistory = recentScores
+      .reverse()
+      .flatMap((analysis) =>
+        typeof analysis.overallScore === "number"
+          ? [
+              {
+                date: analysis.createdAt,
+
+                score: analysis.overallScore,
+              },
+            ]
+          : []
+      );
 
     return {
       totalResumes,
+
       totalAnalyses,
 
-      averageScore: null,
+      averageScore,
 
       totalJobMatches: 0,
 
-      scoreHistory: [],
+      scoreHistory,
     };
   }
 
-  async getRecentActivity(userId: string) {
+  async getRecentActivity(
+    userId: string
+  ) {
     const [
       user,
       resumes,

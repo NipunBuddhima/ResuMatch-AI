@@ -20,6 +20,8 @@ import type {
   AIProvider,
 } from "./ai/ai-provider.js";
 
+import scoringService from "./scoring.service.js";
+
 const formatAnalysis = (
   analysis: IAnalysis
 ) => ({
@@ -38,7 +40,10 @@ const formatAnalysis = (
   usage: analysis.usage,
 
   overallScore:
-    analysis.overallScore ?? null,
+  analysis.overallScore ?? null,
+
+scoreReport:
+  analysis.scoreReport ?? null,
 
   createdAt: analysis.createdAt,
   updatedAt: analysis.updatedAt,
@@ -160,11 +165,15 @@ class AnalysisService {
         };
       }
 
+      const scoreReport =
+  scoringService.calculateScore(
+    resumeText
+  );
+
       const result =
         await this.provider.analyzeResume(
           resumeText
         );
-
       // The external AI request is kept outside
       // the database transaction.
       const saved =
@@ -234,7 +243,9 @@ class AnalysisService {
                     consentAt,
                     dataMode: env.AI_DATA_MODE,
 
-                    overallScore: null,
+                    overallScore: scoreReport.overallScore,
+
+                    scoreReport,
                   },
                 ],
                 {

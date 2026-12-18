@@ -8,6 +8,10 @@ import type {
   AIUsage,
 } from "../services/ai/ai-provider.js";
 
+import type {
+  ScoreReport,
+} from "../types/scoring.types.js";
+
 export interface IAnalysis {
   _id: mongoose.Types.ObjectId;
 
@@ -28,6 +32,8 @@ export interface IAnalysis {
   dataMode: "synthetic" | "paid";
 
   overallScore: number | null;
+
+  scoreReport?: ScoreReport;
 
   createdAt: Date;
   updatedAt: Date;
@@ -146,6 +152,11 @@ const analysisSchema = new Schema<IAnalysis>(
       max: 100,
       default: null,
     },
+
+    scoreReport: {
+    type: Schema.Types.Mixed,
+    default: undefined,
+  },
   },
   {
     timestamps: true,

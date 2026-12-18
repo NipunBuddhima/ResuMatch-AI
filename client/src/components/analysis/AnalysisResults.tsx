@@ -21,6 +21,8 @@ import {
   formatDate,
 } from "../../utils/format";
 
+import ScorePanel from "./ScorePanel";
+
 interface FeedbackListProps {
   title: string;
   items: string[];
@@ -158,6 +160,24 @@ const AnalysisResults = ({
           </p>
         </div>
       </div>
+
+      {analysis.scoreReport ? (
+  <ScorePanel
+    report={analysis.scoreReport}
+  />
+) : (
+  <div className="rounded-xl border border-amber-200 bg-amber-50 p-5">
+
+    <h3 className="font-semibold text-amber-800">
+      Resume score unavailable
+    </h3>
+
+    <p className="mt-2 text-sm text-amber-700">
+      This analysis does not have a saved
+      scoring report yet.
+    </p>
+  </div>
+)}
 
       {/* Summary */}
       <section className="rounded-xl border bg-white p-6">

@@ -1,3 +1,8 @@
+import type {
+  ScoreReport,
+} from "./scoring.types";
+
+
 export type SuggestionPriority =
   | "high"
   | "medium"
@@ -44,6 +49,8 @@ export interface Analysis {
   usage: AnalysisUsage;
 
   overallScore: number | null;
+
+  scoreReport?: ScoreReport | null;
 
   createdAt: string;
   updatedAt: string;
