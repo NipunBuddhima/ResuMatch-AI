@@ -18,6 +18,8 @@ import {
 
 import Analysis from "../models/Analysis.js";
 
+import JobMatch from "../models/jobMatch.model.js";
+
 const formatResume = (resume: IResume) => ({
   id: resume._id.toString(),
 
@@ -178,6 +180,11 @@ class ResumeService {
           session,
         }
       );
+
+      await JobMatch.deleteMany(
+      { resumeId, userId },
+      { session }
+    );
     }
   );
 }

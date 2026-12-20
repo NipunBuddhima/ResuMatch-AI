@@ -17,6 +17,8 @@ import resumeRoutes from "./routes/resume.routes.js";
 
 import analysisRoutes from "./routes/analysis.routes.js";
 
+import jobMatchRoutes from "./routes/jobMatch.routes.js";
+
 const app = express();
 
 app.use(helmet());
@@ -71,6 +73,7 @@ app.use(
     "/api/dashboard",
     "/api/resumes",
     "/api/analysis",
+    "/api/job-matches",
   ],
   (_req, res, next) => {
     res.setHeader(
@@ -87,6 +90,7 @@ app.use("/api/users", userRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/resumes", resumeRoutes);
 app.use("/api/analysis", analysisRoutes);
+app.use("/api/job-matches", jobMatchRoutes);
 
 app.use((_req, _res, next) => {
   next(new AppError("Route not found", 404));

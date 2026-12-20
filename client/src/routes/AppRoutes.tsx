@@ -31,6 +31,8 @@ import MyResumesPage from "../pages/resumes/MyResumesPage";
 
 import AIAnalysisPage from "../pages/analysis/AIAnalysisPage";
 
+import JobMatchingPage from "../pages/dashboard/JobMatchingPage";
+
 const AppRoutes = () => {
   return (
     <Routes>
@@ -104,15 +106,9 @@ const AppRoutes = () => {
             />
 
           <Route
-            path="job-matching"
-            element={
-              <ComingSoonPage
-                title="Job Matching"
-                description="Compare your resume with job requirements."
-                sprint={9}
-              />
-            }
-          />
+          path="job-matching"
+          element={<JobMatchingPage />}
+        />
 
           <Route
             path="history"

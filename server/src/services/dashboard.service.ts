@@ -4,29 +4,33 @@ import User from "../models/User.js";
 import Resume from "../models/Resume.js";
 import Analysis from "../models/Analysis.js";
 
+import JobMatch from "../models/jobMatch.model.js";
+
 import { AppError } from "../utils/AppError.js";
+
+import type { QueryFilter } from "mongoose";
+import type { IAnalysis } from "../models/Analysis.js";
 
 class DashboardService {
   async getStats(userId: string) {
     const ownerId =
       new mongoose.Types.ObjectId(userId);
 
-    const scoredFilter = {
-      userId: ownerId,
-
-      status: "completed",
-
-      overallScore: {
-        $gte: 0,
-        $lte: 100,
-      },
-    };
+   const scoredFilter: QueryFilter<IAnalysis> = {
+  userId: ownerId,
+  status: "completed",
+  overallScore: {
+    $gte: 0,
+    $lte: 100,
+  },
+};
 
     const [
       totalResumes,
       totalAnalyses,
       scoreStats,
       recentScores,
+      totalJobMatches,
     ] = await Promise.all([
       Resume.countDocuments({
         userId,
@@ -36,6 +40,8 @@ class DashboardService {
         userId,
         status: "completed",
       }),
+
+      
 
       // Calculate average in MongoDB
       Analysis.aggregate<{
@@ -63,6 +69,8 @@ class DashboardService {
           _id: -1,
         })
         .limit(12),
+
+      JobMatch.countDocuments({ userId }),
     ]);
 
     const averageScore =
@@ -89,7 +97,7 @@ class DashboardService {
 
       averageScore,
 
-      totalJobMatches: 0,
+      totalJobMatches,
 
       scoreHistory,
     };

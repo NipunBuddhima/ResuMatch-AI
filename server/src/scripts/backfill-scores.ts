@@ -8,6 +8,9 @@ import Resume from "../models/Resume.js";
 import scoringService from
   "../services/scoring.service.js";
 
+import type { QueryFilter } from "mongoose";
+import type { IAnalysis } from "../models/Analysis.js";
+
 const applyChanges =
   process.argv.includes("--apply");
 
@@ -21,11 +24,11 @@ const backfillScores = async () => {
       env.MONGODB_URI
     );
 
-    const filter = {
-      status: "completed",
-      overallScore: null,
-      scoreReport: null,
-    };
+   const filter: QueryFilter<IAnalysis> = {
+  status: "completed",
+  overallScore: null,
+  scoreReport: null,
+};
 
     const cursor = Analysis
       .find(filter)
@@ -58,15 +61,16 @@ const backfillScores = async () => {
           resumeText
         );
 
+
+        const updateFilter: QueryFilter<IAnalysis> = {
+  _id: analysis._id,
+  ...filter,
+};
+
       const result =
         await Analysis.updateOne(
-          {
-            _id: analysis._id,
 
-            userId: analysis.userId,
-
-            ...filter,
-          },
+          updateFilter,
           {
             $set: {
               overallScore:

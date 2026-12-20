@@ -196,6 +196,10 @@ const MyResumesPage = () => {
                 ],
               });
 
+              void queryClient.invalidateQueries({
+                  queryKey: ["job-matches", user?.id],
+                });
+
               setMessage(
                 "Resume and associated analysis deleted successfully."
               );

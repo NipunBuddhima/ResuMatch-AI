@@ -1,0 +1,206 @@
+import mongoose from "mongoose";
+
+import JobMatch from "../models/jobMatch.model.js";
+import Resume from "../models/Resume.js";
+
+import { env } from "../config/env.js";
+import { AppError } from "../utils/AppError.js";
+
+import {
+  calculateJobMatch,
+} from "../utils/jobMatchScore.js";
+
+import {
+  extractJobRequirements,
+} from "./jobRequirements.service.js";
+
+import type {
+  CreateJobMatchInput,
+} from "../validators/jobMatch.validator.js";
+
+const activeRequests = new Set<string>();
+
+export const createJobMatch = async (
+  userId: string,
+  input: CreateJobMatchInput
+) => {
+  if (env.AI_DATA_MODE === "synthetic") {
+    if (env.NODE_ENV === "production") {
+      throw new AppError(
+        "Synthetic AI mode is unavailable in production",
+        503
+      );
+    }
+
+    if (!input.synthetic) {
+      throw new AppError(
+        "Only fictional job descriptions are allowed in synthetic mode",
+        400
+      );
+    }
+  }
+
+  if (activeRequests.has(userId)) {
+    throw new AppError(
+      "A job match request is already in progress",
+      409
+    );
+  }
+
+  activeRequests.add(userId);
+
+  try {
+    const resume = await Resume.findOne({
+      _id: input.resumeId,
+      userId,
+    }).select("+extractedText");
+
+    if (!resume) {
+      throw new AppError("Resume not found", 404);
+    }
+
+    if (!resume.extractedText?.trim()) {
+      throw new AppError(
+        "Resume has no extracted text",
+        422
+      );
+    }
+
+    const aiResult = await extractJobRequirements(
+      input.jobDescription
+    );
+
+    const result = calculateJobMatch(
+      resume.extractedText,
+      aiResult.requirements
+    );
+
+    const consentAt = new Date();
+
+    const jobMatch = await mongoose.connection.transaction(
+      async (session) => {
+        const updatedResume = await Resume.updateOne(
+          {
+            _id: input.resumeId,
+            userId,
+          },
+          {
+            $inc: {
+              analysisRevision: 1,
+            },
+          },
+          {
+            session,
+            timestamps: false,
+          }
+        );
+
+        if (updatedResume.matchedCount !== 1) {
+          throw new AppError("Resume not found", 404);
+        }
+
+        const [savedMatch] = await JobMatch.create(
+          [
+            {
+              userId,
+              resumeId: input.resumeId,
+              jobTitle: input.jobTitle,
+              jobDescription: input.jobDescription,
+
+              ...result,
+
+              provider: "gemini",
+              model: aiResult.model,
+              consentAt,
+              dataMode: env.AI_DATA_MODE,
+            },
+          ],
+          { session }
+        );
+
+        return savedMatch!;
+      }
+    );
+
+    return jobMatch;
+
+  } finally {
+    activeRequests.delete(userId);
+  }
+};
+
+export const getJobMatches = async (
+  userId: string,
+  page: number,
+  limit: number
+) => {
+  const filter = { userId };
+  const skip = (page - 1) * limit;
+
+  const [matches, total] = await Promise.all([
+    JobMatch.find(filter)
+      .select(
+        "resumeId jobTitle matchScore createdAt"
+      )
+      .sort({ createdAt: -1, _id: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+
+    JobMatch.countDocuments(filter),
+  ]);
+
+  const totalPages = Math.ceil(total / limit);
+
+  return {
+    matches,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages,
+      hasNextPage: page < totalPages,
+      hasPreviousPage: page > 1,
+    },
+  };
+};
+
+export const getJobMatchById = async (
+  userId: string,
+  matchId: string
+) => {
+  if (!mongoose.isObjectIdOrHexString(matchId)) {
+    throw new AppError("Invalid job match ID", 400);
+  }
+
+  const match = await JobMatch.findOne({
+    _id: matchId,
+    userId,
+  })
+    .select("+jobDescription")
+    .lean();
+
+  if (!match) {
+    throw new AppError("Job match report not found", 404);
+  }
+
+  return match;
+};
+
+export const deleteJobMatch = async (
+  userId: string,
+  matchId: string
+) => {
+  if (!mongoose.isObjectIdOrHexString(matchId)) {
+    throw new AppError("Invalid job match ID", 400);
+  }
+
+  const result = await JobMatch.deleteOne({
+    _id: matchId,
+    userId,
+  });
+
+  if (result.deletedCount !== 1) {
+    throw new AppError("Job match report not found", 404);
+  }
+};

@@ -100,7 +100,7 @@ const ResumeDetailsPage = () => {
     if (!id || deleting) return;
 
     const confirmed = window.confirm(
-  "Are you sure you want to delete this resume? The PDF, extracted text and associated AI analysis will also be removed."
+  "Are you sure you want to delete this resume? All associated AI analyses and job match reports will also be deleted.."
 );
 
     if (!confirmed) return;
@@ -125,6 +125,10 @@ const ResumeDetailsPage = () => {
           user?.id,
           id,
         ],
+      });
+
+      void queryClient.invalidateQueries({
+        queryKey: ["job-matches", user?.id],
       });
 
       navigate("/dashboard/resumes", {
@@ -361,6 +365,13 @@ const ResumeDetailsPage = () => {
         <Sparkles size={18} />
 
         Analyze Resume
+      </Link>
+
+      <Link
+        to={`/dashboard/job-matching?resumeId=${resume.id}`}
+        className="inline-flex items-center rounded-lg border border-primary-600 px-4 py-2 text-sm font-semibold text-primary-600 transition hover:bg-primary-50"
+      >
+        Match with Job
       </Link>
       </section>
 
