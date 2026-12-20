@@ -373,6 +373,13 @@ const ResumeDetailsPage = () => {
       >
         Match with Job
       </Link>
+
+      <Link
+  to="/dashboard/resume-improvement"
+  className="inline-flex items-center rounded-lg border border-primary-600 px-4 py-2 text-sm font-semibold text-primary-600 transition hover:bg-primary-50"
+>
+  Improve Resume Content
+</Link>
       </section>
 
       <section className="rounded-xl border border-red-200 bg-white p-6">

@@ -33,6 +33,7 @@ const pageTitles: Record<string, string> = {
   "/dashboard/resumes/upload": "Upload Resume",
   "/dashboard/analysis": "AI Analysis",
   "/dashboard/job-matching": "Job Matching",
+  "/dashboard/resume-improvement": "Resume Improvement",
   "/dashboard/history": "Analysis History",
   "/dashboard/profile": "My Profile",
   "/dashboard/settings": "Settings",

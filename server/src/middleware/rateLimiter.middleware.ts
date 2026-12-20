@@ -53,3 +53,18 @@ export const jobMatchLimiter = rateLimit({
     message: "Too many job matching requests. Please try again later.",
   },
 });
+
+export const resumeImprovementLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+
+  limit: 8,
+
+  standardHeaders: true,
+  legacyHeaders: false,
+
+  message: {
+    success: false,
+    message:
+      "Too many resume improvement requests. Please try again later.",
+  },
+});

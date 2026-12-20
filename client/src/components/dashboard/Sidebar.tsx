@@ -44,6 +44,12 @@ const workspaceLinks = [
     path: "/dashboard/job-matching",
     icon: Target,
   },
+
+  {
+  label: "Resume Improvement",
+  path: "/dashboard/resume-improvement",
+  icon: Sparkles,
+},
   {
     label: "Analysis History",
     path: "/dashboard/history",

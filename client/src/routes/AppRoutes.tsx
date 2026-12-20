@@ -33,6 +33,8 @@ import AIAnalysisPage from "../pages/analysis/AIAnalysisPage";
 
 import JobMatchingPage from "../pages/dashboard/JobMatchingPage";
 
+import ResumeImprovementPage from "../pages/dashboard/ResumeImprovementPage";
+
 const AppRoutes = () => {
   return (
     <Routes>
@@ -109,6 +111,11 @@ const AppRoutes = () => {
           path="job-matching"
           element={<JobMatchingPage />}
         />
+
+        <Route
+            path="resume-improvement"
+            element={<ResumeImprovementPage />}
+          />
 
           <Route
             path="history"
