@@ -26,7 +26,12 @@ const envSchema = z.object({
 GEMINI_MODEL: z
   .string()
   .min(1)
-  .default("gemini-4-hydrogen"),
+  .default("gemini-3.8-flash"),
+
+  GEMINI_FALLBACK_MODEL: z.string()
+  .trim()
+  .min(1)
+  .optional(),
 
 AI_DATA_MODE: z
   .enum(["synthetic", "paid"])

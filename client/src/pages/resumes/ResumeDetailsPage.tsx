@@ -131,6 +131,10 @@ const ResumeDetailsPage = () => {
         queryKey: ["job-matches", user?.id],
       });
 
+      void queryClient.invalidateQueries({
+        queryKey: ["analysis-history", user?.id],
+      });
+
       navigate("/dashboard/resumes", {
         replace: true,
       });

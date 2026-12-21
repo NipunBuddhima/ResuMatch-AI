@@ -125,6 +125,8 @@ const DashboardPage = () => {
           color="purple"
         />
 
+        
+
         <StatCard
           title="Average Score"
           value={

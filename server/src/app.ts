@@ -21,6 +21,8 @@ import jobMatchRoutes from "./routes/jobMatch.routes.js";
 
 import resumeImprovementRoutes from "./routes/resumeImprovement.routes.js";
 
+import analysisHistoryRoutes from "./routes/analysisHistory.routes.js";
+
 const app = express();
 
 app.use(helmet());
@@ -92,6 +94,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/resumes", resumeRoutes);
+app.use("/api/analysis/history",analysisHistoryRoutes);
 app.use("/api/analysis", analysisRoutes);
 app.use("/api/job-matches", jobMatchRoutes);
 app.use( "/api/ai", resumeImprovementRoutes);

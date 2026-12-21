@@ -129,6 +129,10 @@ const AnalysisWorkspace = ({
           userId,
         ],
       });
+
+      void queryClient.invalidateQueries({
+  queryKey: ["analysis-history", userId],
+});
     },
 
     onSettled: () => {

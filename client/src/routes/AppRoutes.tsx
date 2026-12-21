@@ -18,7 +18,7 @@ import VerifyEmailPage from "../pages/auth/VerifyEmailPage";
 import DashboardPage from "../pages/dashboard/DashboardPage";
 import ProfilePage from "../pages/dashboard/ProfilePage";
 import SettingsPage from "../pages/dashboard/SettingsPage";
-import ComingSoonPage from "../pages/dashboard/ComingSoonPage";
+
 
 import ProtectedRoute from "./ProtectedRoute";
 import GuestRoute from "./GuestRoute";
@@ -34,6 +34,8 @@ import AIAnalysisPage from "../pages/analysis/AIAnalysisPage";
 import JobMatchingPage from "../pages/dashboard/JobMatchingPage";
 
 import ResumeImprovementPage from "../pages/dashboard/ResumeImprovementPage";
+
+import AnalysisHistoryPage from "../pages/dashboard/AnalysisHistoryPage";
 
 const AppRoutes = () => {
   return (
@@ -119,13 +121,7 @@ const AppRoutes = () => {
 
           <Route
             path="history"
-            element={
-              <ComingSoonPage
-                title="Analysis History"
-                description="View your previous resume analyses."
-                sprint={11}
-              />
-            }
+            element={<AnalysisHistoryPage />}
           />
 
           <Route
