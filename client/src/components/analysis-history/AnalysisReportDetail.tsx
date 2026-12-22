@@ -8,6 +8,8 @@ import {
   downloadAnalysisReport,
 } from "../../utils/downloadAnalysisReport";
 
+import ReportPdfActions from "../reports/ReportPdfActions";
+
 interface Props {
   report: AnalysisReport;
   onClose: () => void;
@@ -145,6 +147,14 @@ const AnalysisReportDetail = ({
         </div>
 
         {/* Action Buttons */}
+
+        <div className="mt-6 space-y-3">
+
+  <ReportPdfActions
+    type="analysis"
+    reportId={report.id}
+  />
+
         <div className="mt-6 flex flex-wrap gap-3">
 
           <button
@@ -166,6 +176,7 @@ const AnalysisReportDetail = ({
             </Link>
           )}
 
+        </div>
         </div>
       </section>
 

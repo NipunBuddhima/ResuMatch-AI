@@ -23,6 +23,8 @@ import resumeImprovementRoutes from "./routes/resumeImprovement.routes.js";
 
 import analysisHistoryRoutes from "./routes/analysisHistory.routes.js";
 
+import reportRoutes from "./routes/report.routes.js";
+
 const app = express();
 
 app.use(helmet());
@@ -79,6 +81,7 @@ app.use(
     "/api/analysis",
     "/api/job-matches",
     "/api/ai",
+    "/api/reports",
   ],
   (_req, res, next) => {
     res.setHeader(
@@ -98,6 +101,7 @@ app.use("/api/analysis/history",analysisHistoryRoutes);
 app.use("/api/analysis", analysisRoutes);
 app.use("/api/job-matches", jobMatchRoutes);
 app.use( "/api/ai", resumeImprovementRoutes);
+app.use("/api/reports", reportRoutes);
 
 app.use((_req, _res, next) => {
   next(new AppError("Route not found", 404));

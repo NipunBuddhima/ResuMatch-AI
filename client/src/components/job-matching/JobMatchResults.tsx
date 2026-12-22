@@ -3,6 +3,8 @@ import type {
   JobRequirement,
 } from "../../types/jobMatch.types";
 
+import ReportPdfActions from "../reports/ReportPdfActions";
+
 interface Props {
   match: JobMatch;
 }
@@ -91,6 +93,13 @@ const JobMatchResults = ({ match }: Props) => {
         <h2 className="text-lg font-semibold text-slate-900">
           Job Match Report
         </h2>
+
+        <div className="mt-5">
+  <ReportPdfActions
+    type="job-match"
+    reportId={match._id}
+  />
+</div>
 
         <p className="mt-1 text-sm text-slate-500">
           {match.jobTitle}
