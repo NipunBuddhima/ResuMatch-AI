@@ -10,6 +10,7 @@ export interface IUser extends Document {
   jobTitle?: string;
   location?: string;
   bio?: string;
+  isActive: boolean;
 
   verificationTokenHash?: string;
   verificationExpires?: Date;
@@ -76,6 +77,11 @@ const userSchema = new Schema<IUser>(
     maxlength: 500,
     default: "",
   },
+
+  isActive: {
+  type: Boolean,
+  default: true,
+},
 
     verificationTokenHash: {
       type: String,

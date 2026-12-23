@@ -1,7 +1,4 @@
-import {
-  NavLink,
-  Link,
-} from "react-router-dom";
+import { NavLink, Link } from "react-router-dom";
 
 import {
   FileText,
@@ -13,6 +10,7 @@ import {
   User,
   Settings,
   X,
+  ShieldCheck,
 } from "lucide-react";
 
 import { useAuth } from "../../hooks/useAuth";
@@ -44,12 +42,11 @@ const workspaceLinks = [
     path: "/dashboard/job-matching",
     icon: Target,
   },
-
   {
-  label: "Resume Improvement",
-  path: "/dashboard/resume-improvement",
-  icon: Sparkles,
-},
+    label: "Resume Improvement",
+    path: "/dashboard/resume-improvement",
+    icon: Sparkles,
+  },
   {
     label: "Analysis History",
     path: "/dashboard/history",
@@ -70,10 +67,21 @@ const accountLinks = [
   },
 ];
 
+// Sprint 13 - Admin navigation
+const adminLinks = [
+  {
+    label: "Admin Dashboard",
+    path: "/dashboard/admin",
+    icon: ShieldCheck,
+  },
+];
+
 const Sidebar = ({
   isOpen,
   onClose,
 }: SidebarProps) => {
+
+  // Hooks must be called inside the component
   const { user } = useAuth();
 
   const renderLinks = (
@@ -121,8 +129,8 @@ const Sidebar = ({
             : "invisible -translate-x-full"
         }`}
       >
+        {/* Logo */}
         <div className="flex h-20 shrink-0 items-center justify-between px-5">
-
           <Link
             to="/dashboard"
             onClick={onClose}
@@ -150,10 +158,12 @@ const Sidebar = ({
           </button>
         </div>
 
+        {/* Navigation */}
         <nav
           aria-label="Dashboard navigation"
           className="flex-1 overflow-y-auto px-4 py-5"
         >
+          {/* Workspace */}
           <p className="mb-3 px-3 text-xs font-semibold tracking-wider text-slate-400">
             WORKSPACE
           </p>
@@ -162,6 +172,7 @@ const Sidebar = ({
             {renderLinks(workspaceLinks)}
           </div>
 
+          {/* Account */}
           <p className="mb-3 mt-10 px-3 text-xs font-semibold tracking-wider text-slate-400">
             ACCOUNT
           </p>
@@ -169,8 +180,22 @@ const Sidebar = ({
           <div className="space-y-1">
             {renderLinks(accountLinks)}
           </div>
+
+          {/* Sprint 13 - Administration */}
+          {user?.role === "admin" && (
+            <>
+              <p className="mb-3 mt-10 px-3 text-xs font-semibold tracking-wider text-slate-400">
+                ADMINISTRATION
+              </p>
+
+              <div className="space-y-1">
+                {renderLinks(adminLinks)}
+              </div>
+            </>
+          )}
         </nav>
 
+        {/* User profile */}
         <div className="flex items-center gap-3 border-t border-slate-800 p-5">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-900 font-semibold text-primary-100">
             {getInitials(user?.name ?? "User")}
@@ -182,7 +207,9 @@ const Sidebar = ({
             </p>
 
             <p className="text-xs text-slate-400">
-              Personal workspace
+              {user?.role === "admin"
+                ? "Administrator"
+                : "Personal workspace"}
             </p>
           </div>
         </div>

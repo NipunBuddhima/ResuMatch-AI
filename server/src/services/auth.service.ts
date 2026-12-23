@@ -100,12 +100,22 @@ class AuthService {
       user?.password ?? (await dummyHash)
     );
 
+  
+
     if (!user || !isMatch) {
       throw new AppError(
         "Invalid email or password",
         401
       );
     }
+
+     // Sprint 13 - Account suspension validation
+    if (user.isActive === false) {
+    throw new AppError(
+      "Your account has been suspended",
+      403
+    );
+  }
 
     if (!user.isEmailVerified) {
       throw new AppError(
@@ -181,6 +191,17 @@ class AuthService {
         401
       );
     }
+
+     if (user.isActive === false) {
+    await Session.deleteOne({
+      _id: session._id,
+    });
+
+    throw new AppError(
+      "Your account has been suspended",
+      403
+    );
+  }
 
     return {
       user: publicUser(user),

@@ -59,6 +59,13 @@ export const protect = asyncHandler(
       throw new AppError("User not found", 401);
     }
 
+    if (user.isActive === false) {
+  throw new AppError(
+    "Your account has been suspended",
+    403
+  );
+}
+
     req.user = {
       id: user.id,
       role: user.role,

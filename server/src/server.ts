@@ -7,10 +7,13 @@ import Analysis from "./models/Analysis.js";
 
 import JobMatch from "./models/jobMatch.model.js";
 
+import AdminAuditLog from "./models/AdminAuditLog.js";
+
 const startServer = async () => {
   await connectDB();
   await Analysis.createIndexes();
   await JobMatch.createIndexes();
+  await AdminAuditLog.createIndexes();
 
   app.listen(env.PORT, () => {
     console.log(

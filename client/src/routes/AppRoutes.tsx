@@ -37,6 +37,11 @@ import ResumeImprovementPage from "../pages/dashboard/ResumeImprovementPage";
 
 import AnalysisHistoryPage from "../pages/dashboard/AnalysisHistoryPage";
 
+import AdminRoute from "./AdminRoute";
+
+import AdminDashboardPage from
+  "../pages/dashboard/AdminDashboardPage";
+
 const AppRoutes = () => {
   return (
     <Routes>
@@ -138,6 +143,15 @@ const AppRoutes = () => {
             path="*"
             element={<NotFoundPage />}
           />
+
+          <Route
+              path="admin"
+              element={
+                <AdminRoute>
+                  <AdminDashboardPage />
+                </AdminRoute>
+              }
+            />
 
         </Route>
 
