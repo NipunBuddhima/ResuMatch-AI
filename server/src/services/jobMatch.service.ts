@@ -18,6 +18,10 @@ import type {
   CreateJobMatchInput,
 } from "../validators/jobMatch.validator.js";
 
+import {
+  notifyUser,
+} from "./notification.service.js";
+
 const activeRequests = new Set<string>();
 
 export const createJobMatch = async (
@@ -77,52 +81,62 @@ export const createJobMatch = async (
 
     const consentAt = new Date();
 
-    const jobMatch = await mongoose.connection.transaction(
-      async (session) => {
-        const updatedResume = await Resume.updateOne(
-          {
-            _id: input.resumeId,
-            userId,
-          },
-          {
-            $inc: {
-              analysisRevision: 1,
-            },
-          },
-          {
-            session,
-            timestamps: false,
-          }
-        );
-
-        if (updatedResume.matchedCount !== 1) {
-          throw new AppError("Resume not found", 404);
-        }
-
-        const [savedMatch] = await JobMatch.create(
-          [
-            {
-              userId,
-              resumeId: input.resumeId,
-              jobTitle: input.jobTitle,
-              jobDescription: input.jobDescription,
-
-              ...result,
-
-              provider: "gemini",
-              model: aiResult.model,
-              consentAt,
-              dataMode: env.AI_DATA_MODE,
-            },
-          ],
-          { session }
-        );
-
-        return savedMatch!;
+   const jobMatch = await mongoose.connection.transaction(
+  async (session) => {
+    const updatedResume = await Resume.updateOne(
+      {
+        _id: input.resumeId,
+        userId,
+      },
+      {
+        $inc: {
+          analysisRevision: 1,
+        },
+      },
+      {
+        session,
+        timestamps: false,
       }
     );
 
-    return jobMatch;
+    if (updatedResume.matchedCount !== 1) {
+      throw new AppError(
+        "Resume not found",
+        404
+      );
+    }
+
+    const [savedMatch] = await JobMatch.create(
+      [
+        {
+          userId,
+          resumeId: input.resumeId,
+          jobTitle: input.jobTitle,
+          jobDescription: input.jobDescription,
+
+          ...result,
+
+          provider: "gemini",
+          model: aiResult.model,
+          consentAt,
+          dataMode: env.AI_DATA_MODE,
+        },
+      ],
+      { session }
+    );
+
+    return savedMatch!;
+  }
+);
+
+// Sprint 14 - Notification
+await notifyUser({
+  userId,
+  resourceId: jobMatch._id,
+  type: "job_match_completed",
+});
+
+return jobMatch;
 
   } finally {
     activeRequests.delete(userId);

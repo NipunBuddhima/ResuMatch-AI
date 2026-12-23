@@ -11,6 +11,7 @@ export interface IUser extends Document {
   location?: string;
   bio?: string;
   isActive: boolean;
+  emailNotificationsEnabled: boolean;
 
   verificationTokenHash?: string;
   verificationExpires?: Date;
@@ -81,6 +82,11 @@ const userSchema = new Schema<IUser>(
   isActive: {
   type: Boolean,
   default: true,
+},
+
+emailNotificationsEnabled: {
+  type: Boolean,
+  default: false,
 },
 
     verificationTokenHash: {

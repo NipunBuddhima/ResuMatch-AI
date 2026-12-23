@@ -11,6 +11,7 @@ import {
   Settings,
   X,
   ShieldCheck,
+  Bell,
 } from "lucide-react";
 
 import { useAuth } from "../../hooks/useAuth";
@@ -52,6 +53,8 @@ const workspaceLinks = [
     path: "/dashboard/history",
     icon: History,
   },
+
+  
 ];
 
 const accountLinks = [
@@ -65,6 +68,11 @@ const accountLinks = [
     path: "/dashboard/settings",
     icon: Settings,
   },
+  {
+  label: "Notifications",
+  path: "/dashboard/notifications",
+  icon: Bell,
+},
 ];
 
 // Sprint 13 - Admin navigation

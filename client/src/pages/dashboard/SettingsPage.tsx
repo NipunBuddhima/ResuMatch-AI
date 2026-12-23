@@ -29,6 +29,9 @@ import {
 
 import { setSession } from "../../api/axios";
 
+import NotificationPreferences from
+  "../../components/notifications/NotificationPreferences";
+
 const SettingsPage = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -226,6 +229,8 @@ const SettingsPage = () => {
           </div>
         </form>
       </section>
+
+      <NotificationPreferences />
     </div>
   );
 };

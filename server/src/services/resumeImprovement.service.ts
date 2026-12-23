@@ -3,6 +3,8 @@ import { GoogleGenAI } from "@google/genai";
 import { env } from "../config/env.js";
 import { AppError } from "../utils/AppError.js";
 
+import { randomUUID } from "node:crypto";
+
 import {
   rewriteOutputSchema,
 } from "../validators/resumeImprovement.validator.js";
@@ -30,6 +32,10 @@ import {
 import {
   calculateJobMatch,
 } from "../utils/jobMatchScore.js";
+
+import {
+  notifyUser,
+} from "./notification.service.js";
 
 const activeRequests = new Set<string>();
 
@@ -258,6 +264,8 @@ export const improveResumeContent = async (
         );
       }
 
+   
+
       if (status === 429) {
         throw new AppError(
           "AI request limit reached. Please try again later.",
@@ -308,16 +316,23 @@ export const improveResumeContent = async (
       );
     }
 
-    return {
-      kind: "rewrite",
-      mode,
-      originalText: input.text,
+  // Sprint 14 - Notify after successful improvement
+await notifyUser({
+  userId,
+  resourceId: randomUUID(),
+  type: "resume_improvement_completed",
+});
 
-      ...output,
+return {
+  kind: "rewrite",
+  mode,
+  originalText: input.text,
 
-      provider: "gemini",
-      model,
-    };
+  ...output,
+
+  provider: "gemini",
+  model,
+};
   });
 };
 

@@ -20,6 +20,10 @@ import Analysis from "../models/Analysis.js";
 
 import JobMatch from "../models/jobMatch.model.js";
 
+import {
+  notifyUser,
+} from "./notification.service.js";
+
 const formatResume = (resume: IResume) => ({
   id: resume._id.toString(),
 
@@ -94,6 +98,8 @@ class ResumeService {
       file.buffer
     );
 
+    
+
     const resume = await Resume.create({
       userId: new mongoose.Types.ObjectId(userId),
 
@@ -109,6 +115,12 @@ class ResumeService {
 
       status: "parsed",
     });
+
+    await notifyUser({
+    userId: resume.userId,
+    resourceId: resume._id,
+    type: "resume_uploaded",
+  });
 
     return formatResume(resume);
   }

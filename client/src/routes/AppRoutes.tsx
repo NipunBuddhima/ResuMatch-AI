@@ -39,6 +39,9 @@ import AnalysisHistoryPage from "../pages/dashboard/AnalysisHistoryPage";
 
 import AdminRoute from "./AdminRoute";
 
+import NotificationsPage from
+  "../pages/dashboard/NotificationsPage";
+
 import AdminDashboardPage from
   "../pages/dashboard/AdminDashboardPage";
 
@@ -152,6 +155,12 @@ const AppRoutes = () => {
                 </AdminRoute>
               }
             />
+
+
+            <Route
+  path="notifications"
+  element={<NotificationsPage />}
+/>
 
         </Route>
 

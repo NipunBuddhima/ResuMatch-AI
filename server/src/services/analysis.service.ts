@@ -22,6 +22,10 @@ import type {
 
 import scoringService from "./scoring.service.js";
 
+import {
+  notifyUser,
+} from "./notification.service.js";
+
 const formatAnalysis = (
   analysis: IAnalysis
 ) => ({
@@ -260,7 +264,19 @@ class AnalysisService {
           }
         );
 
-      return saved;
+      // Sprint 14 - Notify only after transaction commits
+            if (saved.created) {
+              await notifyUser({
+                userId,
+                resourceId: saved.analysis.id,
+                type: "analysis_completed",
+                version: String(
+                  new Date(saved.analysis.updatedAt).getTime()
+                ),
+              });
+            }
+
+            return saved;
     } finally {
       this.activeUsers.delete(userId);
     }

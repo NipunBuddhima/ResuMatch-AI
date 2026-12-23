@@ -9,11 +9,14 @@ import JobMatch from "./models/jobMatch.model.js";
 
 import AdminAuditLog from "./models/AdminAuditLog.js";
 
+import Notification from "./models/Notification.js";
+
 const startServer = async () => {
   await connectDB();
   await Analysis.createIndexes();
   await JobMatch.createIndexes();
   await AdminAuditLog.createIndexes();
+  await Notification.createIndexes();
 
   app.listen(env.PORT, () => {
     console.log(

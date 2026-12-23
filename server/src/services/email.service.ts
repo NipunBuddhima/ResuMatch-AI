@@ -74,3 +74,25 @@ export const sendResetPasswordEmail = async (
       `Ignore this email if you did not request it.`
   );
 };
+
+export const sendNotificationEmail = async (
+  email: string,
+  title: string,
+  message: string
+) => {
+  await sendEmail(
+    email,
+    `ResuMatch AI - ${title}`,
+    [
+      title,
+      "",
+      message,
+      "",
+      "Sign in to ResuMatch AI to view your dashboard.",
+      "",
+      "You can disable activity emails in your account settings.",
+      "",
+      "ResuMatch AI Team",
+    ].join("\n")
+  );
+};
