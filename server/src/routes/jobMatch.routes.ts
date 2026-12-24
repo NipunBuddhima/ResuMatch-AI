@@ -14,23 +14,39 @@ import {
 
 import {
   jobMatchLimiter,
+  aiUserRateLimiter,
 } from "../middleware/rateLimiter.middleware.js";
 
 const router = Router();
 
+// Authentication
 router.use(protect);
 
+// Generate job match
 router.post(
   "/",
   requireVerifiedEmail,
   jobMatchLimiter,
+  aiUserRateLimiter,
   createMatch
 );
 
-router.get("/", getMatches);
+// Get all job matches
+router.get(
+  "/",
+  getMatches
+);
 
-router.get("/:id", getMatchById);
+// Get job match by ID
+router.get(
+  "/:id",
+  getMatchById
+);
 
-router.delete("/:id", deleteMatch);
+// Delete job match
+router.delete(
+  "/:id",
+  deleteMatch
+);
 
 export default router;

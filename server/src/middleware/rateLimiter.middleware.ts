@@ -83,3 +83,57 @@ export const reportDownloadLimiter = rateLimit({
       "Too many report requests. Please try again later.",
   },
 });
+
+// Global API limiter - per IP address
+export const apiRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+
+  limit: 600,
+
+  standardHeaders: true,
+  legacyHeaders: false,
+
+  message: {
+    success: false,
+    message:
+      "Too many requests. Please try again later.",
+  },
+});
+
+// Shared limiter for expensive AI operations
+export const aiUserRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+
+  limit: 15,
+
+  standardHeaders: true,
+  legacyHeaders: false,
+
+  keyGenerator: (req) =>
+    `user:${req.user?.id ?? "missing-auth"}`,
+
+  message: {
+    success: false,
+    message:
+      "AI request limit reached. Please try again later.",
+  },
+});
+
+// Resume upload limiter
+export const uploadUserRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+
+  limit: 10,
+
+  standardHeaders: true,
+  legacyHeaders: false,
+
+  keyGenerator: (req) =>
+    `user:${req.user?.id ?? "missing-auth"}`,
+
+  message: {
+    success: false,
+    message:
+      "Upload limit reached. Please try again later.",
+  },
+});

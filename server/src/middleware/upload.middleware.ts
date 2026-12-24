@@ -1,5 +1,4 @@
 import multer from "multer";
-
 import rateLimit from "express-rate-limit";
 
 import {
@@ -7,31 +6,53 @@ import {
   ALLOWED_RESUME_MIME_TYPE,
 } from "../constants/resume.constants.js";
 
-import { AppError } from "../utils/AppError.js";
+import {
+  AppError,
+} from "../utils/AppError.js";
 
+import {
+  MAX_PDF_BYTES,
+} from "../utils/pdfSafety.js";
+
+// Effective upload size limit
+const uploadSizeLimit = Math.min(
+  MAX_RESUME_SIZE,
+  MAX_PDF_BYTES
+);
+
+// IP-based upload rate limiter
 export const uploadLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
+
   limit: 10,
+
   standardHeaders: true,
+
   legacyHeaders: false,
 
   message: {
     success: false,
+
     message:
       "Too many upload requests. Please try again later.",
   },
 });
 
+// Store files temporarily in memory
 const storage = multer.memoryStorage();
 
+// Resume upload middleware
 export const resumeUpload = multer({
   storage,
 
   limits: {
-    fileSize: MAX_RESUME_SIZE,
+    fileSize: uploadSizeLimit,
+
     files: 1,
-    fields: 0,
-    parts: 1,
+
+    fields: 10,
+
+    parts: 11,
   },
 
   fileFilter: (_req, file, callback) => {
@@ -41,9 +62,13 @@ export const resumeUpload = multer({
         .endsWith(".pdf");
 
     const isPdfMimeType =
-      file.mimetype === ALLOWED_RESUME_MIME_TYPE;
+      file.mimetype ===
+      ALLOWED_RESUME_MIME_TYPE;
 
-    if (!isPdfExtension || !isPdfMimeType) {
+    if (
+      !isPdfExtension ||
+      !isPdfMimeType
+    ) {
       return callback(
         new AppError(
           "Only PDF files are allowed",

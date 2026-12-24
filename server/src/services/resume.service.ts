@@ -24,6 +24,10 @@ import {
   notifyUser,
 } from "./notification.service.js";
 
+import {
+  validatePdfFile,
+} from "../utils/pdfSafety.js";
+
 const formatResume = (resume: IResume) => ({
   id: resume._id.toString(),
 
@@ -42,20 +46,47 @@ const formatResume = (resume: IResume) => ({
   updatedAt: resume.updatedAt,
 });
 
-const formatResumeSummary = (resume: IResume) => ({
+type ResumeSummary = Pick<
+  IResume,
+  | "_id"
+  | "originalName"
+  | "mimeType"
+  | "fileSize"
+  | "pageCount"
+  | "wordCount"
+  | "status"
+  | "createdAt"
+  | "updatedAt"
+>;
+
+const formatResumeSummary = (
+  resume: ResumeSummary
+) => ({
   id: resume._id.toString(),
 
-  originalName: resume.originalName,
-  mimeType: resume.mimeType,
-  fileSize: resume.fileSize,
+  originalName:
+    resume.originalName,
 
-  pageCount: resume.pageCount,
-  wordCount: resume.wordCount,
+  mimeType:
+    resume.mimeType,
 
-  status: resume.status,
+  fileSize:
+    resume.fileSize,
 
-  createdAt: resume.createdAt,
-  updatedAt: resume.updatedAt,
+  pageCount:
+    resume.pageCount,
+
+  wordCount:
+    resume.wordCount,
+
+  status:
+    resume.status,
+
+  createdAt:
+    resume.createdAt,
+
+  updatedAt:
+    resume.updatedAt,
 });
 
 class ResumeService {
@@ -63,12 +94,18 @@ class ResumeService {
     userId: string,
     file: Express.Multer.File
   ) {
-    if (!file || !file.buffer.length) {
-      throw new AppError(
-        "Please upload a PDF resume",
-        400
-      );
-    }
+    if (
+  !file ||
+  !Buffer.isBuffer(file.buffer) ||
+  file.buffer.length === 0
+) {
+  throw new AppError(
+    "Please upload a PDF resume",
+    400
+  );
+}
+
+    
 
     if (file.size > MAX_RESUME_SIZE) {
       throw new AppError(
@@ -92,6 +129,8 @@ class ResumeService {
         400
       );
     }
+
+    validatePdfFile(file);
 
     // Extract PDF text before saving
     const parsed = await pdfService.extractText(
@@ -276,10 +315,13 @@ class ResumeService {
   const skip = (page - 1) * query.limit;
 
   const resumes = await Resume.find(filter)
-    .select("-fileData -extractedText")
-    .sort(sortOptions[query.sort])
-    .skip(skip)
-    .limit(query.limit);
+  .select(
+    "_id originalName mimeType fileSize pageCount wordCount status createdAt updatedAt"
+  )
+  .sort(sortOptions[query.sort])
+  .skip(skip)
+  .limit(query.limit)
+  .lean<ResumeSummary[]>();
 
   return {
     resumes: resumes.map(formatResumeSummary),
