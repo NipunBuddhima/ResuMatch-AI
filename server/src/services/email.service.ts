@@ -8,13 +8,16 @@ const transporter =
         port: env.SMTP_PORT,
         secure: env.SMTP_PORT === 465,
         requireTLS: env.SMTP_PORT !== 465,
-         connectionTimeout: 10000,
-          greetingTimeout: 10000,
-          socketTimeout: 20000,
+
         auth: {
           user: env.SMTP_USER,
           pass: env.SMTP_PASS,
         },
+
+         connectionTimeout: 10000,
+          greetingTimeout: 10000,
+          socketTimeout: 20000,
+       
 
       
       })

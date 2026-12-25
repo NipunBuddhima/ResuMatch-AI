@@ -1,0 +1,267 @@
+name: ResuMatch AI CI/CD
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resumatch-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+
+  # =========================================
+  # Continuous Integration
+  # =========================================
+
+  verify:
+
+    name: Verify application
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 30
+
+    steps:
+
+      # =====================================
+      # Checkout and Node.js Setup
+      # =====================================
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            client/package-lock.json
+
+      # =====================================
+      # Backend
+      # =====================================
+
+      - name: Install backend dependencies
+        working-directory: server
+        env:
+          MONGOMS_DISABLE_POSTINSTALL: "1"
+        run: npm ci
+
+      - name: Build backend
+        working-directory: server
+        run: npm run build
+
+      - name: Run backend automated tests
+        working-directory: server
+
+        env:
+          NODE_ENV: test
+
+          PORT: "5051"
+
+          CLIENT_URL: http://localhost:5173
+
+          MONGODB_URI: mongodb://127.0.0.1:27017/resumatch_ci
+
+          JWT_SECRET: ci-only-test-secret-not-for-production-123456789
+
+          GEMINI_API_KEY: test-only-not-a-real-key
+
+          GEMINI_MODEL: gemini-2.5-flash
+
+          GEMINI_FALLBACK_MODEL: gemini-2.5-flash
+
+          AI_DATA_MODE: synthetic
+
+          SMTP_HOST: 127.0.0.1
+
+          SMTP_PORT: "1"
+
+          SMTP_USER: test-only
+
+          SMTP_PASS: test-only
+
+          EMAIL_FROM: test@example.com
+
+        run: npm run test:all
+
+      # =====================================
+      # Frontend
+      # =====================================
+
+      - name: Install frontend dependencies
+        working-directory: client
+        run: npm ci
+
+      - name: Run frontend ESLint
+        working-directory: client
+        run: npm run lint
+
+      - name: Build frontend
+        working-directory: client
+        env:
+          VITE_API_URL: /api
+        run: npm run build
+
+      - name: Run frontend tests and coverage
+        working-directory: client
+        run: npm run test:ui:coverage
+
+      # =====================================
+      # End-to-End Testing
+      # =====================================
+
+      - name: Install Playwright Chromium
+        working-directory: client
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E tests
+        working-directory: client
+        run: npm run test:e2e
+
+      - name: Upload test reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+
+        with:
+          name: resumatch-test-reports
+
+          path: |
+            client/playwright-report/
+            client/test-results/
+            client/coverage/
+
+          retention-days: 7
+
+          if-no-files-found: ignore
+
+      # =====================================
+      # Docker Validation for Pull Requests
+      # =====================================
+
+      - name: Validate Docker builds
+        if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
+
+        run: |
+          docker build \
+            -t resumatch-ai-server:ci \
+            ./server
+
+          docker build \
+            --build-arg VITE_API_URL=/api \
+            -t resumatch-ai-client:ci \
+            ./client
+
+
+  # =========================================
+  # Continuous Delivery - Publish Images
+  # =========================================
+
+  publish:
+
+    name: Publish Docker images
+
+    needs: verify
+
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 20
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      # =====================================
+      # Configure Image Names
+      # =====================================
+
+      - name: Set image names
+        shell: bash
+
+        run: |
+          echo "IMAGE_BASE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      # =====================================
+      # Build Backend Image
+      # =====================================
+
+      - name: Build backend Docker image
+        run: |
+          docker build \
+            --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            -t "${IMAGE_BASE}-server:sha-${GITHUB_SHA}" \
+            ./server
+
+      # =====================================
+      # Build Frontend Image
+      # =====================================
+
+      - name: Build frontend Docker image
+        run: |
+          docker build \
+            --build-arg VITE_API_URL=/api \
+            --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            -t "${IMAGE_BASE}-client:sha-${GITHUB_SHA}" \
+            ./client
+
+      # =====================================
+      # Authenticate with GHCR
+      # =====================================
+
+      - name: Login to GitHub Container Registry
+
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io \
+            --username "$GITHUB_ACTOR" \
+            --password-stdin
+
+      # =====================================
+      # Publish Docker Images
+      # =====================================
+
+      - name: Push versioned Docker images
+        run: |
+          docker push "${IMAGE_BASE}-server:sha-${GITHUB_SHA}"
+          docker push "${IMAGE_BASE}-client:sha-${GITHUB_SHA}"
+
+      - name: Publish latest tags
+        run: |
+          docker tag \
+            "${IMAGE_BASE}-server:sha-${GITHUB_SHA}" \
+            "${IMAGE_BASE}-server:latest"
+
+          docker tag \
+            "${IMAGE_BASE}-client:sha-${GITHUB_SHA}" \
+            "${IMAGE_BASE}-client:latest"
+
+          docker push "${IMAGE_BASE}-server:latest"
+          docker push "${IMAGE_BASE}-client:latest"

@@ -27,3 +27,14 @@ Thumbs.db
 # Editor
 .vscode/*
 !.vscode/extensions.json
+
+# Automated test outputs
+coverage/
+playwright-report/
+test-results/
+playwright/.cache/
+playwright/.auth/
+
+# Test environment secrets
+.env.test
+.env.test.local
