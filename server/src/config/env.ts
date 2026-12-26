@@ -57,12 +57,27 @@ BREVO_API_KEY: z.string().optional(),
 
 export const env = envSchema.parse(process.env);
 
-if (
-  env.NODE_ENV === "production" &&
-  (!env.SMTP_HOST ||
-    !env.SMTP_USER ||
-    !env.SMTP_PASS ||
-    !env.EMAIL_FROM)
-) {
-  throw new Error("Production SMTP configuration is missing");
+if (env.NODE_ENV === "production") {
+  if (env.EMAIL_PROVIDER === "brevo") {
+    if (
+      !env.BREVO_API_KEY?.trim() ||
+      !env.EMAIL_FROM?.trim()
+    ) {
+      throw new Error(
+        "Production Brevo configuration is missing",
+      );
+    }
+  } else {
+    if (
+      !env.SMTP_HOST ||
+      !env.SMTP_PORT ||
+      !env.SMTP_USER ||
+      !env.SMTP_PASS ||
+      !env.EMAIL_FROM
+    ) {
+      throw new Error(
+        "Production SMTP configuration is missing",
+      );
+    }
+  }
 }
