@@ -28,6 +28,57 @@ const sendEmail = async (
   subject: string,
   text: string
 ) => {
+
+  if (env.EMAIL_PROVIDER === "brevo") {
+  const apiKey = env.BREVO_API_KEY;
+  const senderEmail = env.EMAIL_FROM;
+
+  if (!apiKey || !senderEmail) {
+    throw new Error(
+      "Brevo email configuration is incomplete.",
+    );
+  }
+
+  const response = await fetch(
+    "https://api.brevo.com/v3/smtp/email",
+    {
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        "api-key": apiKey,
+      },
+
+      body: JSON.stringify({
+        sender: {
+          name: "ResuMatch AI",
+          email: senderEmail,
+        },
+
+        to: [
+          {
+            email,
+          },
+        ],
+
+        subject,
+
+        textContent: text,
+      }),
+
+      signal: AbortSignal.timeout(15_000),
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `Email provider returned HTTP ${response.status}`,
+    );
+  }
+
+  return;
+}
   if (!transporter) {
     if (env.NODE_ENV !== "production") {
       console.log("Development email:", {

@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
+import { env } from "./config/env.js";
 
 import { errorHandler } from "./middleware/error.middleware.js";
 import { AppError } from "./utils/AppError.js";
@@ -18,7 +19,8 @@ import reportRoutes from "./routes/report.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
 import notificationRoutes from "./routes/notification.routes.js";
 import healthRoutes from "./routes/health.routes.js";
-
+import path from "node:path";
+import { existsSync } from "node:fs";
 import {
   clientOrigin,
   isProduction,
@@ -92,6 +94,10 @@ app.use("/api", (_req, res, next) => {
 
   next();
 });
+
+if (process.env.RENDER === "true") {
+  app.set("trust proxy", 1);
+}
 
 // Global API rate limiting
 app.use("/api", apiRateLimiter);
@@ -198,6 +204,50 @@ app.use(
   "/api/notifications",
   notificationRoutes
 );
+
+const publicDirectory = path.resolve(
+  process.cwd(),
+  "public",
+);
+
+const indexFile = path.join(
+  publicDirectory,
+  "index.html",
+);
+
+if (
+  env.NODE_ENV === "production" &&
+  existsSync(indexFile)
+) {
+  app.use(
+    express.static(publicDirectory, {
+      index: false,
+      maxAge: 0,
+    }),
+  );
+
+  app.get(/.*/, (req, res, next) => {
+    const requestPath = req.path;
+
+    if (
+      requestPath === "/api" ||
+      requestPath.startsWith("/api/") ||
+      requestPath === "/health" ||
+      requestPath.startsWith("/health/") ||
+      path.extname(requestPath) ||
+      !req.accepts("html")
+    ) {
+      return next();
+    }
+
+    res.setHeader(
+      "Cache-Control",
+      "no-cache",
+    );
+
+    res.sendFile(indexFile);
+  });
+}
 
 // 404 handler
 app.use((_req, _res, next) => {

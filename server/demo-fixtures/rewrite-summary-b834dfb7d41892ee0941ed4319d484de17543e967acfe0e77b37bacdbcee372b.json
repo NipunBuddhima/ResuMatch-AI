@@ -1,0 +1,21 @@
+{
+  "model": "gemini-3.1-flash-lite",
+  "output": {
+    "rewrittenText": "Aspiring software engineer with hands-on experience in developing a resume management application. Focused on applying technical skills to build functional software solutions in a professional environment.",
+    "sourceEvidence": [
+      "Developed a fictional resume management application."
+    ],
+    "improvementTips": [
+      "Identify and list the specific programming languages, frameworks, or tools used to build the application.",
+      "Describe the core functionality or key features of the application to demonstrate technical capability.",
+      "Quantify your contribution or results if possible, such as solving a specific technical challenge or implementing a feature successfully.",
+      "Include any relevant academic projects or certifications to further support your qualifications."
+    ],
+    "followUpQuestions": [
+      "Which programming languages or technologies did you use to build the application?",
+      "What specific technical problems did you encounter and solve during the development process?",
+      "Are there any other projects, personal or academic, that demonstrate your software development skills?",
+      "Did you use any version control systems like Git or development methodologies during this project?"
+    ]
+  }
+}

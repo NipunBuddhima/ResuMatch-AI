@@ -28,6 +28,10 @@ import {
   validatePdfFile,
 } from "../utils/pdfSafety.js";
 
+import {
+  assertDemoPdf,
+} from "../utils/publicDemo.js";
+
 const formatResume = (resume: IResume) => ({
   id: resume._id.toString(),
 
@@ -131,6 +135,8 @@ class ResumeService {
     }
 
     validatePdfFile(file);
+
+    assertDemoPdf(file.buffer);
 
     // Extract PDF text before saving
     const parsed = await pdfService.extractText(

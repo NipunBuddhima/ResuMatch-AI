@@ -11,7 +11,7 @@ if (
   clientUrl.hash
 ) {
   throw new Error(
-    "CLIENT_URL must be a valid frontend origin"
+    "CLIENT_URL must be a valid frontend origin",
   );
 }
 
@@ -25,28 +25,73 @@ export const validateProductionConfig = () => {
     return;
   }
 
+  // HTTPS validation
   if (clientUrl.protocol !== "https:") {
     throw new Error(
-      "Production CLIENT_URL must use HTTPS"
+      "Production CLIENT_URL must use HTTPS",
     );
   }
 
+  // JWT secret validation
   if (
     Buffer.byteLength(env.JWT_SECRET, "utf8") < 32
   ) {
     throw new Error(
-      "Production JWT_SECRET must be at least 32 bytes"
+      "Production JWT_SECRET must be at least 32 bytes",
     );
   }
 
-  if (
-    !env.SMTP_HOST ||
-    !env.SMTP_USER ||
-    !env.SMTP_PASS ||
-    !env.EMAIL_FROM
-  ) {
+  // Prevent fixture recording in production
+  if (env.RECORD_DEMO_FIXTURES) {
     throw new Error(
-      "Production SMTP configuration is incomplete"
+      "Demo fixture recording is not allowed in production.",
+    );
+  }
+
+  // AI data mode validation
+  if (env.PUBLIC_DEMO_MODE) {
+    if (env.AI_DATA_MODE !== "synthetic") {
+      throw new Error(
+        "Public demo mode requires AI_DATA_MODE=synthetic.",
+      );
+    }
+
+    if (env.GEMINI_API_KEY?.trim()) {
+      throw new Error(
+        "GEMINI_API_KEY must not be configured in public demo mode.",
+      );
+    }
+  } else {
+    if (env.AI_DATA_MODE !== "paid") {
+      throw new Error(
+        "Live production AI requires AI_DATA_MODE=paid.",
+      );
+    }
+
+    if (!env.GEMINI_API_KEY?.trim()) {
+      throw new Error(
+        "GEMINI_API_KEY is required for live production AI.",
+      );
+    }
+  }
+
+  // Email provider validation
+  const emailConfigured =
+    env.EMAIL_PROVIDER === "brevo"
+      ? Boolean(
+          env.BREVO_API_KEY?.trim() &&
+          env.EMAIL_FROM,
+        )
+      : Boolean(
+          env.SMTP_HOST &&
+          env.SMTP_USER &&
+          env.SMTP_PASS &&
+          env.EMAIL_FROM,
+        );
+
+  if (!emailConfigured) {
+    throw new Error(
+      "Production email configuration is incomplete.",
     );
   }
 };

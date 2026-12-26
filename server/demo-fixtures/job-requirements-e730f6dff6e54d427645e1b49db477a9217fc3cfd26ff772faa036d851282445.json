@@ -1,0 +1,15 @@
+{
+  "requirements": [
+    {
+      "skill": "JavaScript",
+      "priority": "required",
+      "evidence": "knowledge of JavaScript"
+    },
+    {
+      "skill": "automated testing",
+      "priority": "preferred",
+      "evidence": "Experience with automated testing"
+    }
+  ],
+  "model": "gemini-3.1-flash-lite"
+}

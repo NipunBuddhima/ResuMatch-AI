@@ -1,0 +1,73 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.6-flash",
+  "feedback": {
+    "summary": "The candidate is a Junior Software Engineer with a Bachelor of Science in Software Engineering and foundational practical experience in full-stack web development. The resume highlights skills in modern web technologies including JavaScript, TypeScript, React, Node.js, Express.js, MongoDB, Docker, Git, and REST APIs, alongside project-based experience.",
+    "strengths": [
+      "Relevant academic background with a Bachelor of Science in Software Engineering.",
+      "Solid foundation in modern full-stack web development technologies.",
+      "Hands-on practical application involving Docker containers and automated testing."
+    ],
+    "weaknesses": [
+      "Lacks professional work or internship experience.",
+      "Project bullet points are brief and lack quantitative metrics or achievements.",
+      "Missing contact information details."
+    ],
+    "technicalSkills": [
+      "JavaScript",
+      "TypeScript",
+      "React",
+      "Node.js",
+      "Express.js",
+      "MongoDB",
+      "Git",
+      "Docker",
+      "REST APIs",
+      "Full-Stack Web Development",
+      "Automated Testing",
+      "Responsive Web Design"
+    ],
+    "softSkills": [
+      "Motivation"
+    ],
+    "detectedSections": [
+      "Professional Summary",
+      "Technical Skills",
+      "Education",
+      "Projects"
+    ],
+    "missingSections": [
+      "Work Experience",
+      "Certifications",
+      "Contact Information",
+      "Honors & Awards"
+    ],
+    "suggestions": [
+      {
+        "title": "Add Quantifiable Achievements to Projects",
+        "description": "Expand on your project contributions by providing specific metrics, such as test coverage achieved, performance optimizations, or application usage details.",
+        "priority": "high"
+      },
+      {
+        "title": "Include Relevant Experience or Internships",
+        "description": "Add a Work Experience section detailing internships, freelance roles, or open-source contributions to showcase real-world engineering practices.",
+        "priority": "high"
+      },
+      {
+        "title": "Elaborate on Technical Project Details",
+        "description": "Detail the architectural decisions, specific libraries used, and software design patterns applied during the development of your projects.",
+        "priority": "medium"
+      },
+      {
+        "title": "Enhance Education Section",
+        "description": "Consider including key academic achievements, relevant coursework, or GPA (if strong) to add depth to your entry-level qualification.",
+        "priority": "low"
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 507,
+    "outputTokens": 376,
+    "totalTokens": 1839
+  }
+}

@@ -22,14 +22,29 @@ import {
   notifyUser,
 } from "./notification.service.js";
 
+import {
+  assertDemoResumeText,
+  assertDemoJobDescription,
+  replayDemo,
+} from "../utils/publicDemo.js";
+
 const activeRequests = new Set<string>();
+
+// =========================================
+// CREATE JOB MATCH
+// =========================================
 
 export const createJobMatch = async (
   userId: string,
   input: CreateJobMatchInput
 ) => {
+  // Validate AI data mode
+
   if (env.AI_DATA_MODE === "synthetic") {
-    if (env.NODE_ENV === "production") {
+    if (
+      env.NODE_ENV === "production" &&
+      !env.PUBLIC_DEMO_MODE
+    ) {
       throw new AppError(
         "Synthetic AI mode is unavailable in production",
         503
@@ -44,6 +59,8 @@ export const createJobMatch = async (
     }
   }
 
+  // Prevent concurrent requests
+
   if (activeRequests.has(userId)) {
     throw new AppError(
       "A job match request is already in progress",
@@ -54,6 +71,8 @@ export const createJobMatch = async (
   activeRequests.add(userId);
 
   try {
+    // Find user-owned resume
+
     const resume = await Resume.findOne({
       _id: input.resumeId,
       userId,
@@ -70,78 +89,116 @@ export const createJobMatch = async (
       );
     }
 
-    const aiResult = await extractJobRequirements(
-      input.jobDescription
+    // =========================================
+    // Sprint 18 - Public Demo Validation
+    // =========================================
+
+    assertDemoResumeText(resume.extractedText);
+
+    assertDemoJobDescription(input.jobDescription);
+
+    const consentAt = new Date();
+
+    // =========================================
+    // Sprint 18 - AI Response Replay
+    // =========================================
+
+    const aiResult = await replayDemo(
+      "job-requirements",
+      [input.jobDescription],
+      () => extractJobRequirements(
+        input.jobDescription
+      )
     );
+
+    // Calculate job matching score
 
     const result = calculateJobMatch(
       resume.extractedText,
       aiResult.requirements
     );
 
-    const consentAt = new Date();
+    // =========================================
+    // Save Report Using MongoDB Transaction
+    // =========================================
 
-   const jobMatch = await mongoose.connection.transaction(
-  async (session) => {
-    const updatedResume = await Resume.updateOne(
-      {
-        _id: input.resumeId,
-        userId,
-      },
-      {
-        $inc: {
-          analysisRevision: 1,
-        },
-      },
-      {
-        session,
-        timestamps: false,
-      }
-    );
+    const jobMatch =
+      await mongoose.connection.transaction(
+        async (session) => {
+          const updatedResume =
+            await Resume.updateOne(
+              {
+                _id: input.resumeId,
+                userId,
+              },
+              {
+                $inc: {
+                  analysisRevision: 1,
+                },
+              },
+              {
+                session,
+                timestamps: false,
+              }
+            );
 
-    if (updatedResume.matchedCount !== 1) {
-      throw new AppError(
-        "Resume not found",
-        404
+          if (updatedResume.matchedCount !== 1) {
+            throw new AppError(
+              "Resume not found",
+              404
+            );
+          }
+
+          const [savedMatch] =
+            await JobMatch.create(
+              [
+                {
+                  userId,
+
+                  resumeId: input.resumeId,
+
+                  jobTitle: input.jobTitle,
+
+                  jobDescription: input.jobDescription,
+
+                  ...result,
+
+                  provider: "gemini",
+
+                  model: aiResult.model,
+
+                  consentAt,
+
+                  dataMode: env.AI_DATA_MODE,
+                },
+              ],
+              { session }
+            );
+
+          return savedMatch!;
+        }
       );
-    }
 
-    const [savedMatch] = await JobMatch.create(
-      [
-        {
-          userId,
-          resumeId: input.resumeId,
-          jobTitle: input.jobTitle,
-          jobDescription: input.jobDescription,
+    // =========================================
+    // Sprint 14 - Notification
+    // =========================================
 
-          ...result,
+    await notifyUser({
+      userId,
+      resourceId: jobMatch._id,
+      type: "job_match_completed",
+    });
 
-          provider: "gemini",
-          model: aiResult.model,
-          consentAt,
-          dataMode: env.AI_DATA_MODE,
-        },
-      ],
-      { session }
-    );
-
-    return savedMatch!;
-  }
-);
-
-// Sprint 14 - Notification
-await notifyUser({
-  userId,
-  resourceId: jobMatch._id,
-  type: "job_match_completed",
-});
-
-return jobMatch;
+    return jobMatch;
 
   } finally {
     activeRequests.delete(userId);
   }
 };
+
+// =========================================
+// GET ALL JOB MATCHES
+// =========================================
 
 export const getJobMatches = async (
   userId: string,
@@ -149,6 +206,7 @@ export const getJobMatches = async (
   limit: number
 ) => {
   const filter = { userId };
+
   const skip = (page - 1) * limit;
 
   const [matches, total] = await Promise.all([
@@ -156,7 +214,10 @@ export const getJobMatches = async (
       .select(
         "resumeId jobTitle matchScore createdAt"
       )
-      .sort({ createdAt: -1, _id: -1 })
+      .sort({
+        createdAt: -1,
+        _id: -1,
+      })
       .skip(skip)
       .limit(limit)
       .lean(),
@@ -164,10 +225,13 @@ export const getJobMatches = async (
     JobMatch.countDocuments(filter),
   ]);
 
-  const totalPages = Math.ceil(total / limit);
+  const totalPages = Math.ceil(
+    total / limit
+  );
 
   return {
     matches,
+
     pagination: {
       page,
       limit,
@@ -179,12 +243,21 @@ export const getJobMatches = async (
   };
 };
 
+// =========================================
+// GET JOB MATCH BY ID
+// =========================================
+
 export const getJobMatchById = async (
   userId: string,
   matchId: string
 ) => {
-  if (!mongoose.isObjectIdOrHexString(matchId)) {
-    throw new AppError("Invalid job match ID", 400);
+  if (
+    !mongoose.isObjectIdOrHexString(matchId)
+  ) {
+    throw new AppError(
+      "Invalid job match ID",
+      400
+    );
   }
 
   const match = await JobMatch.findOne({
@@ -195,18 +268,30 @@ export const getJobMatchById = async (
     .lean();
 
   if (!match) {
-    throw new AppError("Job match report not found", 404);
+    throw new AppError(
+      "Job match report not found",
+      404
+    );
   }
 
   return match;
 };
 
+// =========================================
+// DELETE JOB MATCH
+// =========================================
+
 export const deleteJobMatch = async (
   userId: string,
   matchId: string
 ) => {
-  if (!mongoose.isObjectIdOrHexString(matchId)) {
-    throw new AppError("Invalid job match ID", 400);
+  if (
+    !mongoose.isObjectIdOrHexString(matchId)
+  ) {
+    throw new AppError(
+      "Invalid job match ID",
+      400
+    );
   }
 
   const result = await JobMatch.deleteOne({
@@ -215,6 +300,9 @@ export const deleteJobMatch = async (
   });
 
   if (result.deletedCount !== 1) {
-    throw new AppError("Job match report not found", 404);
+    throw new AppError(
+      "Job match report not found",
+      404
+    );
   }
 };

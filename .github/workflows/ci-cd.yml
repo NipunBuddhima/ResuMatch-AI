@@ -25,7 +25,6 @@ jobs:
   # =========================================
 
   verify:
-
     name: Verify application
 
     runs-on: ubuntu-latest
@@ -71,7 +70,6 @@ jobs:
 
         env:
           NODE_ENV: test
-
           PORT: "5051"
 
           CLIENT_URL: http://localhost:5173
@@ -83,17 +81,18 @@ jobs:
           GEMINI_API_KEY: test-only-not-a-real-key
 
           GEMINI_MODEL: gemini-2.5-flash
-
           GEMINI_FALLBACK_MODEL: gemini-2.5-flash
 
           AI_DATA_MODE: synthetic
 
+          PUBLIC_DEMO_MODE: "false"
+          RECORD_DEMO_FIXTURES: "false"
+
+          EMAIL_PROVIDER: smtp
+
           SMTP_HOST: 127.0.0.1
-
           SMTP_PORT: "1"
-
           SMTP_USER: test-only
-
           SMTP_PASS: test-only
 
           EMAIL_FROM: test@example.com
@@ -116,6 +115,7 @@ jobs:
         working-directory: client
         env:
           VITE_API_URL: /api
+          VITE_PUBLIC_DEMO_MODE: "false"
         run: npm run build
 
       - name: Run frontend tests and coverage
@@ -147,8 +147,18 @@ jobs:
             client/coverage/
 
           retention-days: 7
-
           if-no-files-found: ignore
+
+      # =====================================
+      # Validate Render Deployment Image
+      # =====================================
+
+      - name: Build Render deployment image
+        run: |
+          docker build \
+            -f Dockerfile.render \
+            -t resumatch-ai-render:ci \
+            .
 
       # =====================================
       # Docker Validation for Pull Requests
@@ -167,13 +177,11 @@ jobs:
             -t resumatch-ai-client:ci \
             ./client
 
-
   # =========================================
   # Continuous Delivery - Publish Images
   # =========================================
 
   publish:
-
     name: Publish Docker images
 
     needs: verify
@@ -181,7 +189,6 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
 
     runs-on: ubuntu-latest
-
     timeout-minutes: 20
 
     permissions:

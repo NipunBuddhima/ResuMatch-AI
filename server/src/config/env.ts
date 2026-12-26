@@ -36,6 +36,23 @@ GEMINI_MODEL: z
 AI_DATA_MODE: z
   .enum(["synthetic", "paid"])
   .default("synthetic"),
+
+
+  PUBLIC_DEMO_MODE: z
+  .enum(["true", "false"])
+  .default("false")
+  .transform((value) => value === "true"),
+
+RECORD_DEMO_FIXTURES: z
+  .enum(["true", "false"])
+  .default("false")
+  .transform((value) => value === "true"),
+
+EMAIL_PROVIDER: z
+  .enum(["smtp", "brevo"])
+  .default("smtp"),
+
+BREVO_API_KEY: z.string().optional(),
 });
 
 export const env = envSchema.parse(process.env);

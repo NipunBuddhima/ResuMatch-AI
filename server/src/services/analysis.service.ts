@@ -26,6 +26,11 @@ import {
   notifyUser,
 } from "./notification.service.js";
 
+import {
+  assertDemoResumeText,
+  replayDemo,
+} from "../utils/publicDemo.js";
+
 const formatAnalysis = (
   analysis: IAnalysis
 ) => ({
@@ -92,10 +97,11 @@ class AnalysisService {
 
     if (
       env.NODE_ENV === "production" &&
-      env.AI_DATA_MODE === "synthetic"
+      env.AI_DATA_MODE === "synthetic" &&
+      !env.PUBLIC_DEMO_MODE
     ) {
       throw new AppError(
-        "AI analysis is not enabled for production",
+        "Synthetic AI mode is unavailable in production.",
         503
       );
     }
@@ -174,10 +180,13 @@ class AnalysisService {
     resumeText
   );
 
-      const result =
-        await this.provider.analyzeResume(
-          resumeText
-        );
+      assertDemoResumeText(resumeText);
+
+const result = await replayDemo(
+  "analysis",
+  [resumeText],
+  () => this.provider.analyzeResume(resumeText),
+);
       // The external AI request is kept outside
       // the database transaction.
       const saved =
