@@ -4,6 +4,7 @@ import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import { env } from "./config/env.js";
+import { connectDB } from "./config/database.js";
 
 import { errorHandler } from "./middleware/error.middleware.js";
 import { AppError } from "./utils/AppError.js";
@@ -96,7 +97,10 @@ app.use("/api", (_req, res, next) => {
   next();
 });
 
-if (process.env.RENDER === "true") {
+if (
+  process.env.RENDER === "true" ||
+  process.env.VERCEL === "1"
+) {
   app.set("trust proxy", 1);
 }
 
@@ -143,6 +147,22 @@ app.get("/", (_req, res) => {
     message:
       "ResuMatch AI API is running",
   });
+});
+
+// Ensure MongoDB is connected before API requests
+app.use("/api", async (_req, _res, next) => {
+  try {
+    await connectDB();
+
+    next();
+  } catch {
+    next(
+      new AppError(
+        "Database temporarily unavailable",
+        503
+      )
+    );
+  }
 });
 
 // Existing health endpoint

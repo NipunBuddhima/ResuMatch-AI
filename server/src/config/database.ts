@@ -1,14 +1,41 @@
 import mongoose from "mongoose";
+import { env } from "./env.js";
+
+let connectionPromise: Promise<void> | null = null;
 
 export const connectDB = async (): Promise<void> => {
-  try {
-    const connection = await mongoose.connect(
-      process.env.MONGODB_URI as string
-    );
-
-    console.log(`MongoDB connected: ${connection.connection.host}`);
-  } catch (error) {
-    console.error("MongoDB connection failed:", error);
-    process.exit(1);
+  // Reuse existing connection
+  if (mongoose.connection.readyState === 1) {
+    return;
   }
+
+  // Reuse an ongoing connection attempt
+  if (connectionPromise) {
+    return connectionPromise;
+  }
+
+  connectionPromise = mongoose
+    .connect(env.MONGODB_URI, {
+      maxPoolSize: 5,
+      minPoolSize: 0,
+      serverSelectionTimeoutMS: 10000,
+    })
+    .then(() => {
+      console.log("MongoDB connected successfully");
+    })
+    .catch((error: unknown) => {
+      console.error("MongoDB connection failed", {
+        errorType:
+          error instanceof Error
+            ? error.name
+            : "UnknownError",
+      });
+
+      throw error;
+    })
+    .finally(() => {
+      connectionPromise = null;
+    });
+
+  return connectionPromise;
 };
