@@ -1,3 +1,4 @@
+import { CanvasFactory } from "pdf-parse/worker";
 import { PDFParse } from "pdf-parse";
 
 import { AppError } from "../utils/AppError.js";
@@ -33,6 +34,7 @@ class PdfService {
     const parser = new PDFParse({
       data: new Uint8Array(buffer),
       isEvalSupported: false,
+      CanvasFactory,
     });
 
     try {
@@ -62,8 +64,9 @@ class PdfService {
         .replace(/\n{3,}/g, "\n\n")
         .trim();
 
-      const readableLength =
-        text.replace(/\s/g, "").length;
+      const readableLength = text
+        .replace(/\s/g, "")
+        .length;
 
       if (
         readableLength <
