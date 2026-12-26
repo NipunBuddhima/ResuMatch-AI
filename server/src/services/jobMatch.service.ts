@@ -4,6 +4,7 @@ import JobMatch from "../models/jobMatch.model.js";
 import Resume from "../models/Resume.js";
 
 import { env } from "../config/env.js";
+import { assertAiDataMode } from "../config/security.js";
 import { AppError } from "../utils/AppError.js";
 
 import {
@@ -40,24 +41,7 @@ export const createJobMatch = async (
 ) => {
   // Validate AI data mode
 
-  if (env.AI_DATA_MODE === "synthetic") {
-    if (
-      env.NODE_ENV === "production" &&
-      !env.PUBLIC_DEMO_MODE
-    ) {
-      throw new AppError(
-        "Synthetic AI mode is unavailable in production",
-        503
-      );
-    }
-
-    if (!input.synthetic) {
-      throw new AppError(
-        "Only fictional job descriptions are allowed in synthetic mode",
-        400
-      );
-    }
-  }
+  assertAiDataMode(userId, input.synthetic);
 
   // Prevent concurrent requests
 

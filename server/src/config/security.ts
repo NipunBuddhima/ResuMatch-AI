@@ -1,4 +1,5 @@
 import { env } from "./env.js";
+import { AppError } from "../utils/AppError.js";
 
 const clientUrl = new URL(env.CLIENT_URL);
 
@@ -62,9 +63,13 @@ export const validateProductionConfig = () => {
       );
     }
   } else {
-    if (env.AI_DATA_MODE !== "paid") {
+    // Free live AI is allowed only for an explicitly selected test account.
+    if (
+      env.AI_DATA_MODE === "synthetic" &&
+      !env.LIVE_SYNTHETIC_TEST_USER_ID
+    ) {
       throw new Error(
-        "Live production AI requires AI_DATA_MODE=paid.",
+        "LIVE_SYNTHETIC_TEST_USER_ID is required for live synthetic production testing.",
       );
     }
 
@@ -92,6 +97,38 @@ export const validateProductionConfig = () => {
   if (!emailConfigured) {
     throw new Error(
       "Production email configuration is incomplete.",
+    );
+  }
+};
+
+// Shared gate for all AI-generating service methods.
+// The userId must come from the authenticated account, not request body data.
+export const assertAiDataMode = (
+  userId: string,
+  synthetic: boolean,
+): void => {
+  if (env.AI_DATA_MODE !== "synthetic") {
+    return;
+  }
+
+  // Keep local synthetic development and fixture replay available.
+  // Live synthetic production is private to the configured test account.
+  if (isProduction && !env.PUBLIC_DEMO_MODE) {
+    const allowedId = env.LIVE_SYNTHETIC_TEST_USER_ID;
+
+    if (!allowedId || userId.toLowerCase() !== allowedId) {
+      throw new AppError(
+        "Live AI testing is restricted to the authorized test account.",
+        403,
+      );
+    }
+  }
+
+  // Do not submit real, personal or confidential information to the free API.
+  if (synthetic !== true) {
+    throw new AppError(
+      "Only fictional content without personal or confidential information is allowed in synthetic mode.",
+      400,
     );
   }
 };

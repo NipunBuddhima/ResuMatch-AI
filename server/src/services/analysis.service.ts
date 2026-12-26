@@ -7,6 +7,7 @@ import Analysis, {
 import Resume from "../models/Resume.js";
 
 import { env } from "../config/env.js";
+import { assertAiDataMode } from "../config/security.js";
 import { AppError } from "../utils/AppError.js";
 
 import {
@@ -80,6 +81,8 @@ class AnalysisService {
       );
     }
 
+    assertAiDataMode(userId, synthetic);
+
     const existingAnalysis =
       await Analysis.findOne({
         userId,
@@ -93,27 +96,6 @@ class AnalysisService {
           existingAnalysis
         ),
       };
-    }
-
-    if (
-      env.NODE_ENV === "production" &&
-      env.AI_DATA_MODE === "synthetic" &&
-      !env.PUBLIC_DEMO_MODE
-    ) {
-      throw new AppError(
-        "Synthetic AI mode is unavailable in production.",
-        503
-      );
-    }
-
-    if (
-      env.AI_DATA_MODE === "synthetic" &&
-      !synthetic
-    ) {
-      throw new AppError(
-        "Development AI analysis requires a fictional test resume without personal information",
-        400
-      );
     }
 
     if (this.activeUsers.has(userId)) {

@@ -1,6 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 
 import { env } from "../config/env.js";
+import { assertAiDataMode } from "../config/security.js";
 import { AppError } from "../utils/AppError.js";
 
 import { randomUUID } from "node:crypto";
@@ -148,31 +149,6 @@ const modeInstructions: Record<
 // VALIDATE AI DATA MODE
 // =========================================
 
-const validateDataMode = (
-  synthetic: boolean
-): void => {
-
-  if (env.AI_DATA_MODE === "synthetic") {
-
-    if (
-      env.NODE_ENV === "production" &&
-      !env.PUBLIC_DEMO_MODE
-    ) {
-      throw new AppError(
-        "Synthetic AI mode is unavailable in production",
-        503
-      );
-    }
-
-    if (!synthetic) {
-      throw new AppError(
-        "Only fictional resume content is allowed in synthetic mode",
-        400
-      );
-    }
-  }
-};
-
 // =========================================
 // PREVENT CONCURRENT REQUESTS
 // =========================================
@@ -319,7 +295,7 @@ export const improveResumeContent = async (
   input: RewriteInput
 ): Promise<RewriteResult> => {
 
-  validateDataMode(input.synthetic);
+  assertAiDataMode(userId, input.synthetic);
 
   // Public demo input restrictions.
 
@@ -501,7 +477,7 @@ export const generateKeywordSuggestions =
     input: KeywordInput
   ): Promise<KeywordResult> => {
 
-    validateDataMode(input.synthetic);
+    assertAiDataMode(userId, input.synthetic);
 
     // Public demo validation.
 

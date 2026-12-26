@@ -38,6 +38,13 @@ AI_DATA_MODE: z
   .default("synthetic"),
 
 
+  LIVE_SYNTHETIC_TEST_USER_ID: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[0-9a-f]{24}$/, "Must be a MongoDB user ObjectId")
+    .optional(),
+
   PUBLIC_DEMO_MODE: z
   .enum(["true", "false"])
   .default("false")
