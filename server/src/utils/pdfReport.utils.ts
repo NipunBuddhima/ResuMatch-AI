@@ -524,6 +524,22 @@ export const createReportPdf = (
   return new Promise(
     (resolve, reject) => {
 
+      // Register standard fonts explicitly for Vercel
+const { registerStdFonts } = require("pdfkit") as {
+  registerStdFonts: (...fonts: unknown[]) => void;
+};
+
+const fonts = [
+  require("pdfkit/standard-fonts/Helvetica"),
+  require("pdfkit/standard-fonts/HelveticaBold"),
+  require("pdfkit/standard-fonts/HelveticaOblique"),
+  require("pdfkit/standard-fonts/HelveticaBoldOblique"),
+];
+
+registerStdFonts(
+  ...fonts.map((font) => font.default ?? font)
+);
+
       const doc = new PDFDocument({
         size: "A4",
 
