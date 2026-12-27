@@ -23,6 +23,17 @@ export const errorHandler:
     res,
     next
   ) => {
+            if (
+  _req.originalUrl.startsWith("/api/reports/") &&
+  error instanceof Error
+) {
+  console.error("[PDF Report Error]", {
+    name: error.name,
+    message: error.message,
+    stack: error.stack,
+  });
+}
+
     if (res.headersSent) {
       next(error);
       return;
